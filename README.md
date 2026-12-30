@@ -16,8 +16,8 @@ Most Cryptography Bill of Materials (CBOM) tools — such as PQCA's CBOMkit / `s
 | Command | Purpose |
 | --- | --- |
 | `cbom-pqc assess <cbom.json>` | Classify every cryptographic asset by quantum threat (Shor, Grover, classical/broken, hybrid, quantum-safe), compute PQC & CNSA 2.0 readiness scores (0–100), and emit Markdown, HTML, CSV, or JSON reports. |
-| `cbom-pqc scan <dir>` | Offline-only local directory scanner for source code, dependency manifests, PEM/DER X.509 certificates, and TLS/SSH configs (`nginx.conf`, `sshd_config`, `httpd.conf`, `haproxy.cfg`) that outputs a valid CycloneDX 1.6 CBOM. |
-| `cbom-pqc validate <cbom.json>` | Lint CycloneDX 1.6/1.7 CBOM structure (required fields, asset types, and version-specific primitive and protocol enums) and run semantic checks (dangling `bom-ref` links, exposed secret `value` fields, expired certificates, missing parameter sets). This is not a full JSON Schema validation. |
+| `cbom-pqc scan <dir>` | Offline-only local directory scanner for source code, dependency manifests, PEM/DER X.509 certificates, and TLS/SSH configs (`nginx.conf`, `sshd_config`, `httpd.conf`, `haproxy.cfg`) that outputs a valid CycloneDX 1.6 CBOM. Source and config discovery is heuristic: comments are ignored where the comment syntax is known, key sizes that the source does not state are left unknown rather than assumed, and files larger than 5 MiB are skipped (`--max-file-bytes`). |
+| `cbom-pqc validate <cbom.json>` | Lint CycloneDX 1.6/1.7 CBOM structure (required fields, asset types, and version-specific primitive and protocol enums) and run semantic checks (dangling `bom-ref` links, exposed secret `value` fields, expired certificates, missing parameter sets). It performs full JSON Schema (draft-07) validation against the official CycloneDX 1.6 or 1.7 schemas, which are vendored with their Apache-2.0 license, using a built-in validator and no extra dependency. It also warns (CBOM-050) when an `oid` is not dotted-decimal OID syntax; disable that optional check with `--no-oid-check`. |
 | `cbom-pqc diff <base.json> <target.json>` | Compare two CBOMs to measure migration score delta, retired vulnerable assets, and newly introduced PQC regressions. |
 | `cbom-pqc rules` | Inspect the built-in PQC classification rules and primary-source citations. |
 
@@ -61,7 +61,7 @@ Running `cbom-pqc assess samples/legacy-enterprise-cbom.json`:
 # Post-Quantum Cryptography (PQC) Readiness Report
 
 - **Source CBOM:** `samples/legacy-enterprise-cbom.json` (CycloneDX `1.6`)
-- **Ruleset Version:** `2026.12.2`
+- **Ruleset Version:** `2026.12.3`
 - **Overall PQC Readiness Score:** **21.1 / 100**
 - **CNSA 2.0 Readiness Score:** **0.0 / 100**
 - **Total Cryptographic Assets:** 9
@@ -105,7 +105,7 @@ Check NSA for the latest version of the FAQ and for product-category exceptions 
 
 ## GRC Control Mapping
 
-Each finding includes control references to support audit evidence and risk registers:
+Each finding includes control references to support audit evidence and risk registers. The readiness scores are heuristics for prioritization, not an audit opinion, certification, or compliance determination; Markdown, HTML, and diff reports say so.
 - **ISO/IEC 27001:2022 A.8.24** — cryptographic policy, approved algorithms, and key lifecycle management *(control identifier and original summary only; no copyrighted ISO standard text is reproduced)*.
 - **NIST SP 800-53 Rev. 5** — `SC-12` (Cryptographic Key Establishment and Management), `SC-13` (Cryptographic Protection), and `SC-8` (Transmission Confidentiality and Integrity).
 - **NIST CSF 2.0** — `PR.DS-02` (Data-in-transit protection).

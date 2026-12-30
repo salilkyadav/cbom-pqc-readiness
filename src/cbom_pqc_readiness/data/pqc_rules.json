@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.2",
+  "version": "2026.12.3",
   "last_verified": "2026-12-30",
   "sources": {
     "NIST-IR-8547": {
@@ -62,7 +62,7 @@
       {
         "framework": "NIST SP 800-53 Rev. 5",
         "control_id": "SC-13",
-        "summary": "Implement FIPS-validated or NSA-approved cryptographic mechanisms."
+        "summary": "Identify the cryptographic uses in the system and implement the type of cryptography required for each use, in accordance with applicable laws, policies, standards and guidelines."
       }
     ],
     "key_management": [
@@ -479,6 +479,60 @@
       ]
     },
     {
+      "rule_id": "PQC-DRAFT-FNDSA",
+      "name": "FN-DSA / Falcon (FIPS 206 in development)",
+      "family": "FN-DSA",
+      "asset_category": "algorithm",
+      "patterns": [
+        "fn-?dsa",
+        "\\bfalcon(?:-?(?:512|1024|padded))?\\b"
+      ],
+      "quantum_status": "review",
+      "quantum_threat": "none",
+      "priority": "P2",
+      "nist_status": "Draft: FIPS 206 (FN-DSA, derived from Falcon) is still in development; not yet a NIST-approved standard",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "Not part of CNSA 2.0; 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "Use ML-DSA (FIPS 204) now; reassess FN-DSA only after FIPS 206 is published",
+      "rationale": "NIST IR 8547 (Final, Oct 2026) says NIST is developing a FIPS specifying a digital signature algorithm derived from Falcon. Until that standard is published, FN-DSA is not a NIST-approved algorithm. NSA CNSA 2.0 FAQ Ver. 2.2 says FN-DSA is not available yet and NSA does not anticipate adding it to CNSA 2.0.",
+      "control_groups": [
+        "cryptography"
+      ],
+      "citations": [
+        "NIST-IR-8547",
+        "NSA-CNSA-2.0"
+      ]
+    },
+    {
+      "rule_id": "PQC-SELECTED-HQC",
+      "name": "HQC (selected, standard not yet published)",
+      "family": "HQC",
+      "asset_category": "algorithm",
+      "patterns": [
+        "\\bhqc(?:-?(?:128|192|256))?\\b"
+      ],
+      "quantum_status": "review",
+      "quantum_threat": "none",
+      "priority": "P2",
+      "nist_status": "Selected for standardization as an alternative to ML-KEM; the HQC-KEM FIPS is under development and HQC becomes approved after publication",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "Not part of CNSA 2.0; 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "Use ML-KEM-768 (NIST default) or ML-KEM-1024 (CNSA 2.0) now; reassess HQC after its FIPS is published",
+      "rationale": "NIST IR 8547 (Final, Oct 2026) says NIST selected HQC as an alternative to ML-KEM, that a FIPS specifying HQC-KEM is under development, and that HQC will be an approved post-quantum key-establishment scheme after publication. HQC is not listed in the CNSA 2.0 suite.",
+      "control_groups": [
+        "cryptography",
+        "key_management"
+      ],
+      "citations": [
+        "NIST-IR-8547",
+        "NSA-CNSA-2.0"
+      ]
+    },
+    {
       "rule_id": "PQC-SAFE-SLHDSA",
       "name": "SLH-DSA (FIPS 205)",
       "family": "SLH-DSA",
@@ -697,8 +751,8 @@
       "nist_status": "Approved (SP 800-208; requires strict state management)",
       "nist_deprecated_after": null,
       "nist_disallowed_after": null,
-      "cnsa2_status": "compliant",
-      "cnsa2_deadline": null,
+      "cnsa2_status": "restricted",
+      "cnsa2_deadline": "Outside firmware and software signing: 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "None (approved for CNSA 2.0 firmware and software signing only; LMS with SHA-256/192 is recommended)",
       "rationale": "Single-tree LMS and XMSS (NIST SP 800-208) are approved by NSA for signing firmware and software and their update processes. All their parameters are approved; LMS with SHA-256/192 is recommended. Prevent one-time state reuse, preferably by signing in hardware such as an HSM.",
       "control_groups": [
@@ -708,7 +762,8 @@
       "citations": [
         "NIST-SP-800-208",
         "NSA-CNSA-2.0"
-      ]
+      ],
+      "cnsa2_application": "firmware and software signing only"
     },
     {
       "rule_id": "PQC-GROVER-AES-128",
@@ -870,17 +925,43 @@
       "citations": [
         "NIST-IR-8547",
         "NSA-CNSA-2.0"
-      ]
+      ],
+      "cnsa2_application": "internal hardware integrity checks only"
     },
     {
-      "rule_id": "PQC-CNSA-SHAKE",
-      "name": "SHAKE128 / SHAKE256",
+      "rule_id": "PQC-GROVER-SHAKE128",
+      "name": "SHAKE128",
       "family": "SHA-3",
       "asset_category": "algorithm",
       "patterns": [
         "shake-?128",
-        "shake-?256",
         "^shake$"
+      ],
+      "quantum_status": "grover-weakened",
+      "quantum_threat": "grover",
+      "priority": "P3",
+      "nist_status": "Approved (FIPS 202)",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "SHA-384, SHA-512 or SHAKE256 where a higher collision-resistance margin is required; SHA-384 or SHA-512 for CNSA 2.0 general-purpose hashing",
+      "rationale": "NIST IR 8547 (Final, Oct 2026) Table 8 lists SHAKE128, assuming a large enough output, with 128-bit classical collision strength (collision security category 2), the same collision category as SHA-256, which this ruleset labels grover-weakened. A bare \"SHAKE\" name does not state the strength, so it is treated like SHAKE128. Standalone SHAKE is not approved in CNSA 2.0 as a general-purpose hash.",
+      "control_groups": [
+        "cryptography"
+      ],
+      "citations": [
+        "NIST-IR-8547",
+        "NSA-CNSA-2.0"
+      ]
+    },
+    {
+      "rule_id": "PQC-CNSA-SHAKE",
+      "name": "SHAKE256",
+      "family": "SHA-3",
+      "asset_category": "algorithm",
+      "patterns": [
+        "shake-?256"
       ],
       "quantum_status": "quantum-safe",
       "quantum_threat": "none",
@@ -891,7 +972,7 @@
       "cnsa2_status": "non-compliant",
       "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "None for general NIST use; use SHA-384 or SHA-512 for CNSA 2.0 general-purpose hashing",
-      "rationale": "SHAKE is not approved in CNSA 2.0 as a general-purpose hash; it may still appear as an internal component of an approved algorithm.",
+      "rationale": "NIST IR 8547 (Final, Oct 2026) Table 8 lists SHAKE256, assuming a large enough output, with 256-bit classical collision strength (collision security category 5), the same collision category as SHA-512. Standalone SHAKE is not approved in CNSA 2.0 as a general-purpose hash; it may appear as an internal component of an approved algorithm.",
       "control_groups": [
         "cryptography"
       ],

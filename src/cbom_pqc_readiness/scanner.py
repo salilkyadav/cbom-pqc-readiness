@@ -73,16 +73,24 @@ CODE_PATTERNS: list[tuple[re.Pattern[str], str, str, str | None]] = [
     (re.compile(r"\b(?:hashlib\.sha256|crypto\.createHash\([\"']sha256[\"']\)|SHA-256)", re.IGNORECASE), "SHA-256", "hash", "256"),
     (re.compile(r"\b(?:hashlib\.sha384|crypto\.createHash\([\"']sha384[\"']\)|SHA-384)", re.IGNORECASE), "SHA-384", "hash", "384"),
     (re.compile(r"\b(?:hashlib\.sha512|crypto\.createHash\([\"']sha512[\"']\)|SHA-512)", re.IGNORECASE), "SHA-512", "hash", "512"),
-    (re.compile(r"\b(?:rsa\.generate_private_key|RSA\.generate|KeyPairGenerator\.getInstance\([\"']RSA[\"']\)|RSA-2048|RSA2048)\b", re.IGNORECASE), "RSA-2048", "pke", "2048"),
-    (re.compile(r"\b(?:RSA-1024|RSA1024|key_size\s*=\s*1024)\b", re.IGNORECASE), "RSA-1024", "pke", "1024"),
-    (re.compile(r"\b(?:RSA-4096|RSA4096|key_size\s*=\s*4096)\b", re.IGNORECASE), "RSA-4096", "pke", "4096"),
-    (re.compile(r"\b(?:ec\.SECP256R1|ECDSA|secp256r1|prime256v1|P-256)\b", re.IGNORECASE), "ECDSA-secp256r1", "signature", "256"),
+    (re.compile(r"\b(?:RSA-2048|RSA2048)\b", re.IGNORECASE), "RSA-2048", "pke", "2048"),
+    (re.compile(r"\b(?:RSA-1024|RSA1024)\b", re.IGNORECASE), "RSA-1024", "pke", "1024"),
+    (re.compile(r"\b(?:RSA-3072|RSA3072)\b", re.IGNORECASE), "RSA-3072", "pke", "3072"),
+    (re.compile(r"\b(?:RSA-4096|RSA4096)\b", re.IGNORECASE), "RSA-4096", "pke", "4096"),
+    # Key-generation calls do not state a key size by themselves; the size is taken
+    # from an explicit key_size / keySize argument on the same line, else left unknown.
+    (re.compile(r"\b(?:rsa\.generate_private_key|RSA\.generate|KeyPairGenerator\.getInstance\([\"']RSA[\"']\))", re.IGNORECASE), "RSA", "pke", None),
+    (re.compile(r"\b(?:ec\.SECP256R1|secp256r1|prime256v1|P-256)\b", re.IGNORECASE), "ECDSA-secp256r1", "signature", "256"),
+    # Bare "ECDSA" does not name a curve; leave the curve and size unknown.
+    (re.compile(r"\bECDSA\b", re.IGNORECASE), "ECDSA", "signature", None),
     (re.compile(r"\b(?:ec\.SECP384R1|secp384r1|P-384)\b", re.IGNORECASE), "ECDSA-secp384r1", "signature", "384"),
     (re.compile(r"\b(?:Ed25519PrivateKey|ed25519|ED25519)\b"), "Ed25519", "signature", "256"),
     (re.compile(r"\b(?:X25519PrivateKey|x25519)\b", re.IGNORECASE), "X25519", "key-agree", "256"),
     (re.compile(r"\b(?:DES3|3DES|TripleDES|des-ede3)\b", re.IGNORECASE), "3DES", "block-cipher", "168"),
     (re.compile(r"\b(?:AES-?128|aes128)\b", re.IGNORECASE), "AES-128", "block-cipher", "128"),
-    (re.compile(r"\b(?:AES-?256|aes256|AESGCM)\b", re.IGNORECASE), "AES-256-GCM", "ae", "256"),
+    (re.compile(r"\b(?:AES-?256|aes256)\b", re.IGNORECASE), "AES-256", "block-cipher", "256"),
+    # AESGCM does not encode the key size; report it as unknown.
+    (re.compile(r"\bAESGCM\b", re.IGNORECASE), "AES-GCM", "ae", None),
     (re.compile(r"\b(?:ChaCha20Poly1305|chacha20-poly1305)\b", re.IGNORECASE), "ChaCha20-Poly1305", "ae", "256"),
     (re.compile(r"\b(?:X25519MLKEM768|SecP256r1MLKEM768)\b", re.IGNORECASE), "X25519MLKEM768", "kem", "768"),
     (re.compile(r"\b(?:ML-?KEM-?768)\b", re.IGNORECASE), "ML-KEM-768", "kem", "768"),
@@ -102,6 +110,125 @@ CRYPTO_LIBRARIES: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bnode-forge\b|\bjsonwebtoken\b", re.IGNORECASE), "node-crypto-lib"),
 ]
 
+# Files larger than this are skipped so a scan cannot be stalled or exhausted by
+# a single very large file. Override with scan_directory(max_file_bytes=...).
+DEFAULT_MAX_FILE_BYTES = 5 * 1024 * 1024
+
+# Comment syntax per file type: (line comment markers, block comment pairs, quote characters)
+_HASH = (('#',), (), ('\'', '"'))
+_SLASH = (('//',), (('/*', '*/'),), ('\'', '"', '`'))
+_XML = ((), (('<!--', '-->'),), ('\'', '"'))
+COMMENT_SYNTAX: dict[str, tuple[tuple[str, ...], tuple[tuple[str, str], ...], tuple[str, ...]]] = {
+    '.py': (('#',), (), ('\'', '"')),
+    '.rb': (('#',), (('=begin', '=end'),), ('\'', '"')),
+    '.sh': _HASH,
+    '.js': _SLASH,
+    '.ts': _SLASH,
+    '.tsx': _SLASH,
+    '.c': _SLASH,
+    '.h': _SLASH,
+    '.cpp': _SLASH,
+    '.rs': _SLASH,
+    '.cs': _SLASH,
+    '.java': _SLASH,
+    '.go': _SLASH,
+    '.php': (('//', '#'), (('/*', '*/'),), ('\'', '"')),
+}
+CONFIG_COMMENT_SYNTAX = _HASH
+MANIFEST_COMMENT_SYNTAX: dict[str, tuple[tuple[str, ...], tuple[tuple[str, str], ...], tuple[str, ...]]] = {
+    'requirements.txt': _HASH,
+    'pyproject.toml': _HASH,
+    'cargo.toml': _HASH,
+    'go.mod': (('//',), (('/*', '*/'),), ('\'', '"', '`')),
+    'package.json': ((), (), ('\'', '"')),
+    'pom.xml': _XML,
+}
+
+RSA_KEY_SIZE_RE = re.compile(r'\b(?:key_size|keySize|key_bits|keyBits|bits)\s*[=:]\s*(\d{3,5})\b')
+RSA_GENERATE_RE = re.compile(
+    r'\b(?:rsa\.generate_private_key|RSA\.generate|KeyPairGenerator\.getInstance\(["\']RSA["\']\))',
+    re.IGNORECASE,
+)
+
+
+def strip_comments(
+    text: str,
+    syntax: tuple[tuple[str, ...], tuple[tuple[str, str], ...], tuple[str, ...]],
+) -> str:
+    '''Blank out comments while keeping string literals, quotes and line numbers.
+
+    Comment characters are replaced by spaces so reported line numbers stay
+    accurate. Comment markers inside quoted strings are left alone. This is a
+    heuristic lexer, not a full language parser.
+    '''
+    line_markers, block_pairs, quotes = syntax
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch in quotes:
+            # Copy the string literal verbatim (triple-quoted strings included).
+            delim = ch * 3 if text.startswith(ch * 3, i) else ch
+            out.append(delim)
+            i += len(delim)
+            while i < n:
+                if text[i] == '\\' and len(delim) == 1 and i + 1 < n:
+                    out.append(text[i : i + 2])
+                    i += 2
+                    continue
+                if text.startswith(delim, i):
+                    out.append(delim)
+                    i += len(delim)
+                    break
+                if text[i] == '\n' and len(delim) == 1:
+                    break  # unterminated single-line string
+                out.append(text[i])
+                i += 1
+            continue
+        block = next(((a, b) for a, b in block_pairs if text.startswith(a, i)), None)
+        if block is not None:
+            start, end = block
+            close = text.find(end, i + len(start))
+            stop = n if close == -1 else close + len(end)
+            out.append(''.join(c if c == '\n' else ' ' for c in text[i:stop]))
+            i = stop
+            continue
+        marker = next((m for m in line_markers if text.startswith(m, i)), None)
+        if marker is not None and not (marker == '#' and i > 0 and text[i - 1] == '$'):
+            stop = text.find('\n', i)
+            stop = n if stop == -1 else stop
+            out.append(' ' * (stop - i))
+            i = stop
+            continue
+        out.append(ch)
+        i += 1
+    return ''.join(out)
+
+
+def _read_text_limited(path: Path, max_file_bytes: int) -> str | None:
+    '''Read a text file unless it exceeds the size limit.'''
+    try:
+        if path.stat().st_size > max_file_bytes:
+            return None
+        return path.read_text(encoding='utf-8', errors='ignore')
+    except OSError:
+        return None
+
+
+EC_CURVE_RE = re.compile(
+    r"\b(?:ec\.SECP(?:256|384)R1|secp(?:256|384)r1|prime256v1|P-256|P-384)\b", re.IGNORECASE
+)
+
+
+def _rsa_size_on_line(line: str) -> str | None:
+    if not RSA_GENERATE_RE.search(line):
+        return None
+    m = RSA_KEY_SIZE_RE.search(line)
+    return m.group(1) if m else None
+
+
+
 TLS_VERSION_RE = re.compile(r"\b(SSLv2|SSLv3|TLSv1\.0|TLSv1\.1|TLSv1\.2|TLSv1\.3|TLS\s*1\.[0-3])\b", re.IGNORECASE)
 SSH_KEX_RE = re.compile(r"^\s*KexAlgorithms\s+(.+)$", re.IGNORECASE | re.MULTILINE)
 
@@ -110,7 +237,29 @@ def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
-def scan_directory(root_dir: str | Path) -> dict[str, Any]:
+
+def _match_line(line: str, line_no: int, rel_path: str, ensure_algorithm: Any) -> None:
+    """Apply the code patterns to one comment-stripped line."""
+    rsa_size = _rsa_size_on_line(line)
+    for pat, name, prim, pset in CODE_PATTERNS:
+        if not pat.search(line):
+            continue
+        if name == "RSA" and pset is None:
+            # Use an explicit key size from the same line when present; otherwise unknown.
+            if rsa_size:
+                ensure_algorithm(f"RSA-{rsa_size}", "pke", rsa_size, rel_path, line_no)
+            else:
+                ensure_algorithm("RSA", "pke", None, rel_path, line_no)
+            continue
+        if name == "ECDSA" and EC_CURVE_RE.search(line):
+            continue  # the curve is named explicitly and recorded by its own pattern
+        ensure_algorithm(name, prim, pset, rel_path, line_no)
+
+
+def scan_directory(
+    root_dir: str | Path,
+    max_file_bytes: int = DEFAULT_MAX_FILE_BYTES,
+) -> dict[str, Any]:
     """Scan a local directory offline and return a CycloneDX 1.6 CBOM dictionary."""
     root = Path(root_dir).resolve()
     if not root.exists():
@@ -201,9 +350,8 @@ def scan_directory(root_dir: str | Path) -> dict[str, Any]:
             ext = fpath.suffix.lower()
 
             if ext in {".pem", ".crt", ".cer", ".key"}:
-                try:
-                    text = fpath.read_text(encoding="utf-8", errors="ignore")
-                except OSError:
+                text = _read_text_limited(fpath, max_file_bytes)
+                if text is None:
                     continue
                 if (
                     "BEGIN PRIVATE KEY" in text
@@ -298,6 +446,12 @@ def scan_directory(root_dir: str | Path) -> dict[str, Any]:
                 continue
 
             if ext == ".der":
+                try:
+                    too_large = fpath.stat().st_size > max_file_bytes
+                except OSError:
+                    continue
+                if too_large:
+                    continue
                 with contextlib.suppress(OSError, ValueError):
                     cert = parse_x509_der(fpath.read_bytes())
                     sig_ref = (
@@ -326,13 +480,11 @@ def scan_directory(root_dir: str | Path) -> dict[str, Any]:
                 continue
 
             if lower_name in CONFIG_NAMES or ext in {".conf", ".cfg"}:
-                try:
-                    text = fpath.read_text(encoding="utf-8", errors="ignore")
-                except OSError:
+                text = _read_text_limited(fpath, max_file_bytes)
+                if text is None:
                     continue
+                text = strip_comments(text, CONFIG_COMMENT_SYNTAX)
                 for line_no, line in enumerate(text.splitlines(), start=1):
-                    if line.lstrip().startswith("#"):
-                        continue
                     for m in TLS_VERSION_RE.finditer(line):
                         raw_ver = m.group(1).upper().replace("TLSV", "").replace("TLS", "").strip()
                         if "SSL" in m.group(1).upper():
@@ -340,9 +492,7 @@ def scan_directory(root_dir: str | Path) -> dict[str, Any]:
                             ensure_protocol("tls", f"SSLv{ver}", rel_path, line_no)
                         else:
                             ensure_protocol("tls", raw_ver, rel_path, line_no)
-                    for pat, name, prim, pset in CODE_PATTERNS:
-                        if pat.search(line):
-                            ensure_algorithm(name, prim, pset, rel_path, line_no)
+                    _match_line(line, line_no, rel_path, ensure_algorithm)
 
                 if "sshd" in lower_name or SSH_KEX_RE.search(text):
                     ensure_protocol("ssh", "2.0", rel_path)
@@ -355,24 +505,22 @@ def scan_directory(root_dir: str | Path) -> dict[str, Any]:
                 continue
 
             if lower_name in MANIFEST_NAMES:
-                try:
-                    text = fpath.read_text(encoding="utf-8", errors="ignore")
-                except OSError:
+                text = _read_text_limited(fpath, max_file_bytes)
+                if text is None:
                     continue
+                text = strip_comments(text, MANIFEST_COMMENT_SYNTAX.get(lower_name, CONFIG_COMMENT_SYNTAX))
                 for pat, lib_name in CRYPTO_LIBRARIES:
                     if pat.search(text):
                         libraries_found.add(lib_name)
                 continue
 
             if ext in CODE_EXTENSIONS:
-                try:
-                    text = fpath.read_text(encoding="utf-8", errors="ignore")
-                except OSError:
+                text = _read_text_limited(fpath, max_file_bytes)
+                if text is None:
                     continue
+                text = strip_comments(text, COMMENT_SYNTAX.get(ext, CONFIG_COMMENT_SYNTAX))
                 for line_no, line in enumerate(text.splitlines(), start=1):
-                    for pat, name, prim, pset in CODE_PATTERNS:
-                        if pat.search(line):
-                            ensure_algorithm(name, prim, pset, rel_path, line_no)
+                    _match_line(line, line_no, rel_path, ensure_algorithm)
 
     components: list[dict[str, Any]] = list(components_by_ref.values())
     for lib_name in sorted(libraries_found):

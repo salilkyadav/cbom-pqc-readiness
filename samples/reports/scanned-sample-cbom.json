@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:361db41b-664a-4c30-851e-2e634bc24da1",
+  "serialNumber": "urn:uuid:c3a62b6a-787e-4c1c-8b95-22b237359cca",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-30T12:29:09.615237Z",
+    "timestamp": "2026-12-30T13:01:13.887793Z",
     "tools": {
       "components": [
         {
@@ -61,76 +61,6 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "alg-rsa-2048",
-      "name": "RSA-2048",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "algorithmProperties": {
-          "primitive": "pke",
-          "parameterSetIdentifier": "2048"
-        }
-      },
-      "evidence": {
-        "occurrences": [
-          {
-            "location": "app.py",
-            "line": 15
-          },
-          {
-            "location": "demo-cert.pem"
-          }
-        ]
-      }
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "alg-aes-256-gcm",
-      "name": "AES-256-GCM",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "algorithmProperties": {
-          "primitive": "ae",
-          "parameterSetIdentifier": "256"
-        }
-      },
-      "evidence": {
-        "occurrences": [
-          {
-            "location": "app.py",
-            "line": 16
-          },
-          {
-            "location": "nginx.conf",
-            "line": 4
-          }
-        ]
-      }
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "alg-x25519mlkem768",
-      "name": "X25519MLKEM768",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "algorithmProperties": {
-          "primitive": "kem",
-          "parameterSetIdentifier": "768"
-        }
-      },
-      "evidence": {
-        "occurrences": [
-          {
-            "location": "app.py",
-            "line": 16
-          },
-          {
-            "location": "sshd_config"
-          }
-        ]
-      }
-    },
-    {
-      "type": "cryptographic-asset",
       "bom-ref": "alg-sha256withrsa",
       "name": "SHA256withRSA",
       "cryptoProperties": {
@@ -139,6 +69,26 @@
           "primitive": "signature"
         },
         "oid": "1.2.840.113549.1.1.11"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "demo-cert.pem"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg-rsa-2048",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "2048"
+        },
+        "oid": "1.2.840.113549.1.1.1"
       },
       "evidence": {
         "occurrences": [
@@ -256,6 +206,26 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "alg-aes-256",
+      "name": "AES-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "nginx.conf",
+            "line": 4
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "proto-ssh-2-0",
       "name": "SSH 2.0",
       "cryptoProperties": {
@@ -263,6 +233,25 @@
         "protocolProperties": {
           "type": "ssh",
           "version": "2.0"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "sshd_config"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg-x25519mlkem768",
+      "name": "X25519MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "768"
         }
       },
       "evidence": {

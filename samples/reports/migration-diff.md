@@ -5,6 +5,7 @@
 - **Readiness Delta:** **+59.7**
 - **Added:** 5 | **Removed:** 8 | **Changed:** 0
 - **Regressions:** 0 | **Improvements:** 11
+- **Note:** Readiness scores are heuristic indicators computed from per-asset classification weights. They are supporting information for review, not an audit opinion, certification, or compliance determination. The CNSA 2.0 score weights 'not-applicable' at 0.75 and 'restricted' at 0.5; a restricted algorithm is acceptable only within its stated application.
 
 ## Improvements
 

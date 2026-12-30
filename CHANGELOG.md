@@ -4,6 +4,21 @@ All notable changes to `cbom-pqc-readiness` are documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- `validate` now performs full JSON Schema (draft-07) validation against the official CycloneDX 1.6 and 1.7 schemas, in addition to the existing structural and semantic lint checks. The schemas and their Apache-2.0 license are vendored in `src/cbom_pqc_readiness/data/schemas/`; validation uses a built-in validator, so the package still has no runtime dependencies. Schema violations are reported as `CDX-SCHEMA` errors. As draft-07 allows, `format` is treated as an annotation.
+- LMS and XMSS now report CNSA 2.0 status `restricted (firmware and software signing only)` instead of `compliant`, matching the FAQ Ver. 2.2 table "Algorithms Allowed in Specific Applications". Because `restricted` carries weight 0.5, the CNSA 2.0 score of `samples/cnsa2-ready-cbom.json` is now 90.0.
+- Broadened the SP 800-53 SC-13 summary to cover identifying cryptographic uses and implementing the cryptography required for each, in line with applicable laws, policies, standards and guidelines.
+- Certificates that inherited an RSA replacement now recommend post-quantum signature algorithms (ML-DSA, or SLH-DSA) instead of ML-KEM for key transport.
+- Scanner: comments are ignored in source, config, and manifest files where the comment syntax is known; `rsa.generate_private_key` and similar calls no longer assume RSA-2048 (an explicit `key_size` on the same line is used, otherwise the size is unknown); bare `AESGCM` is reported as AES-GCM with unknown key size; bare `ECDSA` no longer assumes secp256r1. Files larger than 5 MiB are skipped (`--max-file-bytes`).
+- SHAKE128 is now `grover-weakened` (P3), consistent with SHA-256. NIST IR 8547 (Final) Table 8 gives both 128-bit classical collision strength, collision security category 2. SHAKE256 stays `quantum-safe`, matching SHA-512 at collision category 5. A bare `SHAKE` name is treated like SHAKE128.
+- CSV assessment output prefixes cells that could be interpreted as spreadsheet formulas (`=`, `+`, `-`, `@`, or a leading tab/newline) with a single quote.
+- Markdown, HTML, and diff reports state that readiness scores are heuristics, not an audit opinion, certification, or compliance determination.
+- Ruleset version is now `2026.12.3`.
+
+### Added
+- Rules for FN-DSA / Falcon (FIPS 206 still in development, so `review` and not yet NIST-approved) and HQC (selected by NIST, HQC-KEM FIPS under development, so `review`). Both are CNSA 2.0 `non-compliant`.
+- Optional OID syntax lint (`CBOM-050`, warning) based on ITU-T X.660 dotted-decimal syntax; disable with `validate --no-oid-check`.
+
 ### Fixed
 - Stopped classifying OpenSSH hybrid names that end in `-sha512` (for example `sntrup761x25519-sha512`) as SHA-512, which had reported them as quantum-safe and CNSA 2.0 compliant. `mlkem768x25519-sha256` is now hybrid.
 - Classified SSH names `rsa-sha2-256`, `rsa-sha2-512`, `curve25519-sha256`, and `dh-group*` instead of leaving them unclassified. The hash length in `rsa-sha2-*` is no longer treated as an RSA modulus size.

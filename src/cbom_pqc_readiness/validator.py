@@ -1,11 +1,17 @@
-"""Structural and semantic validator/linter for CycloneDX 1.6+ CBOMs."""
+"""Validator/linter for CycloneDX 1.6 and 1.7 CBOMs.
+
+Runs full JSON Schema validation against the vendored official CycloneDX
+schemas, CBOM-specific semantic lint checks, and an optional OID syntax check.
+"""
 
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .jsonschema_lite import SchemaError, validate_against_cyclonedx_schema
 from .models import ValidationIssue, ValidationResult
 from .parser import load_cbom_json
 
@@ -39,6 +45,13 @@ PROTOCOL_TYPES_1_7 = VALID_PROTOCOL_TYPES | {
     "prins",
     "5g-aka",
 }
+MAX_SCHEMA_ERRORS = 100
+
+# OID syntax (ITU-T X.660 / ISO/IEC 9834-1): dot-separated decimal arcs, at least two
+# arcs, no leading zeros, first arc 0-2, and if the first arc is 0 or 1 the second
+# arc is at most 39.
+OID_RE = re.compile(r"^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))+$")
+
 SENSITIVE_RCM_TYPES = {
     "private-key",
     "secret-key",
@@ -63,13 +76,91 @@ def _parse_dt(val: str | None) -> datetime | None:
         return None
 
 
+def is_valid_oid(value: str) -> bool:
+    """Return True if value uses the dotted-decimal OID syntax of ITU-T X.660."""
+    if not OID_RE.match(value):
+        return False
+    arcs = [int(a) for a in value.split(".")]
+    if arcs[0] > 2:
+        return False
+    return not (arcs[0] < 2 and arcs[1] > 39)
+
+
+def _schema_issues(bom: dict[str, Any], spec_version: Any) -> list[ValidationIssue]:
+    if spec_version not in SUPPORTED_SPEC_VERSIONS:
+        return []
+    try:
+        errors = validate_against_cyclonedx_schema(bom, str(spec_version))
+    except SchemaError as exc:  # pragma: no cover - vendored schemas are static
+        return [
+            ValidationIssue(
+                severity="error",
+                code="CDX-SCHEMA",
+                path="$",
+                message=f"Could not run JSON Schema validation: {exc}",
+            )
+        ]
+    issues = [
+        ValidationIssue(
+            severity="error",
+            code="CDX-SCHEMA",
+            path="$" + "".join(
+                f"[{part}]" if part.isdigit() else f".{part.replace('~1', '/').replace('~0', '~')}"
+                for part in path.split("/")[1:]
+            )
+            if path.startswith("/")
+            else path,
+            message=f"CycloneDX {spec_version} JSON Schema: {message}",
+        )
+        for path, message in errors[:MAX_SCHEMA_ERRORS]
+    ]
+    if len(errors) > MAX_SCHEMA_ERRORS:
+        issues.append(
+            ValidationIssue(
+                severity="error",
+                code="CDX-SCHEMA",
+                path="$",
+                message=f"{len(errors) - MAX_SCHEMA_ERRORS} further JSON Schema violations omitted.",
+            )
+        )
+    return issues
+
+
+def _oid_issues(bom: dict[str, Any]) -> list[ValidationIssue]:
+    issues: list[ValidationIssue] = []
+    components = bom.get("components")
+    if not isinstance(components, list):
+        return issues
+    for idx, comp in enumerate(components):
+        if not isinstance(comp, dict):
+            continue
+        cp = comp.get("cryptoProperties")
+        if isinstance(cp, dict) and isinstance(cp.get("oid"), str) and not is_valid_oid(cp["oid"]):
+            issues.append(
+                ValidationIssue(
+                    severity="warning",
+                    code="CBOM-050",
+                    path=f"$.components[{idx}].cryptoProperties.oid",
+                    message=(
+                        f"OID {cp['oid']!r} does not use dotted-decimal OID syntax "
+                        "(ITU-T X.660). The CycloneDX schema does not constrain OID syntax."
+                    ),
+                )
+            )
+    return issues
+
+
 def validate_cbom_dict(
     bom: dict[str, Any],
     source_file: str = "<memory>",
     now: datetime | None = None,
+    check_oids: bool = True,
 ) -> ValidationResult:
-    """Validate CycloneDX CBOM structure and run CBOM-specific semantic lint checks."""
+    """Validate against the official CycloneDX JSON Schema and run CBOM semantic lint checks."""
     issues: list[ValidationIssue] = []
+    issues.extend(_schema_issues(bom, bom.get("specVersion")))
+    if check_oids:
+        issues.extend(_oid_issues(bom))
     current_time = now or datetime.now(timezone.utc)
 
     if bom.get("bomFormat") != "CycloneDX":
@@ -357,7 +448,11 @@ def validate_cbom_dict(
     )
 
 
-def validate_cbom_file(path: str | Path, now: datetime | None = None) -> ValidationResult:
+def validate_cbom_file(
+    path: str | Path,
+    now: datetime | None = None,
+    check_oids: bool = True,
+) -> ValidationResult:
     """Load and validate a CycloneDX CBOM JSON file."""
     bom = load_cbom_json(path)
-    return validate_cbom_dict(bom, source_file=str(path), now=now)
+    return validate_cbom_dict(bom, source_file=str(path), now=now, check_oids=check_oids)

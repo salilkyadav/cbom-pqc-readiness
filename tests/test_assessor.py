@@ -16,7 +16,8 @@ def test_sample_cboms_score_progression():
 
     assert legacy.readiness_score < hybrid.readiness_score < cnsa2.readiness_score
     assert cnsa2.readiness_score == 100.0
-    assert cnsa2.cnsa2_readiness_score == 100.0
+    # LMS is CNSA 2.0 restricted (firmware and software signing only), weighted 0.5.
+    assert cnsa2.cnsa2_readiness_score == 90.0
     assert legacy.priority_counts["P0"] >= 3  # SHA-1, 3DES, expired cert
 
 

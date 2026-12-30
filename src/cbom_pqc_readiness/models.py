@@ -35,6 +35,7 @@ class PqcRule:
     recommended_replacement: str
     rationale: str
     controls: tuple[ControlMapping, ...] = ()
+    cnsa2_application: str | None = None
     citations: tuple[str, ...] = ()
     min_key_bits: int | None = None
     max_key_bits: int | None = None
@@ -89,6 +90,7 @@ class AssetFinding:
     key_bits: int | None = None
     locations: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    cnsa2_application: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -105,6 +107,7 @@ class AssetFinding:
             "nist_disallowed_after": self.nist_disallowed_after,
             "cnsa2_status": self.cnsa2_status,
             "cnsa2_deadline": self.cnsa2_deadline,
+            "cnsa2_application": self.cnsa2_application,
             "recommended_replacement": self.recommended_replacement,
             "rationale": self.rationale,
             "controls": [asdict(c) for c in self.controls],

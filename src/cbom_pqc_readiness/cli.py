@@ -19,7 +19,7 @@ from .reporters import (
     format_validation_text,
 )
 from .rules import RuleSet
-from .scanner import scan_directory
+from .scanner import DEFAULT_MAX_FILE_BYTES, scan_directory
 from .validator import validate_cbom_file
 
 
@@ -56,14 +56,16 @@ def _cmd_assess(args: argparse.Namespace) -> int:
 
 
 def _cmd_scan(args: argparse.Namespace) -> int:
-    bom = scan_directory(args.path)
+    if args.max_file_bytes < 1:
+        raise ValueError("--max-file-bytes must be a positive integer.")
+    bom = scan_directory(args.path, max_file_bytes=args.max_file_bytes)
     rendered = json.dumps(bom, indent=2) + "\n"
     _write_output(rendered, args.output)
     return 0
 
 
 def _cmd_validate(args: argparse.Namespace) -> int:
-    result = validate_cbom_file(args.cbom)
+    result = validate_cbom_file(args.cbom, check_oids=not args.no_oid_check)
     if args.format == "json":
         rendered = json.dumps(result.to_dict(), indent=2) + "\n"
     else:
@@ -158,6 +160,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_scan.add_argument("path", help="Local directory to scan offline.")
     p_scan.add_argument("-o", "--output", help="Write generated CBOM JSON to a file instead of stdout.")
+    p_scan.add_argument(
+        "--max-file-bytes",
+        type=int,
+        default=DEFAULT_MAX_FILE_BYTES,
+        help=f"Skip files larger than this many bytes (default: {DEFAULT_MAX_FILE_BYTES}).",
+    )
     p_scan.set_defaults(func=_cmd_scan)
 
     p_val = sub.add_parser("validate", help="Validate and lint a CycloneDX 1.6/1.7 CBOM.")
@@ -170,6 +178,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Output format (default: text).",
     )
     p_val.add_argument("-o", "--output", help="Write validation output to a file.")
+    p_val.add_argument(
+        "--no-oid-check",
+        action="store_true",
+        help="Skip the optional OID syntax lint (CBOM-050).",
+    )
     p_val.set_defaults(func=_cmd_validate)
 
     p_diff = sub.add_parser("diff", help="Diff two CBOMs to track PQC migration progress and regressions.")

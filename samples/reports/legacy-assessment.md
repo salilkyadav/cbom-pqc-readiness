@@ -1,11 +1,12 @@
 # Post-Quantum Cryptography (PQC) Readiness Report
 
 - **Source CBOM:** `samples/legacy-enterprise-cbom.json` (CycloneDX `1.6`)
-- **Generated (UTC):** 2026-12-30T12:39:40.713600+00:00
-- **Ruleset Version:** `2026.12.2`
+- **Generated (UTC):** 2026-12-30T13:01:13.573404+00:00
+- **Ruleset Version:** `2026.12.3`
 - **Overall PQC Readiness Score:** **21.1 / 100**
 - **CNSA 2.0 Readiness Score:** **0.0 / 100**
 - **Total Cryptographic Assets:** 9
+- **Note:** Readiness scores are heuristic indicators computed from per-asset classification weights. They are supporting information for review, not an audit opinion, certification, or compliance determination. The CNSA 2.0 score weights 'not-applicable' at 0.75 and 'restricted' at 0.5; a restricted algorithm is acceptable only within its stated application.
 
 ## Summary by Quantum Status
 
@@ -33,7 +34,7 @@
 | Priority | Asset | Type | Status | NIST IR 8547 | CNSA 2.0 | Recommended Action | Controls |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **P0** | `3DES` | algorithm | `broken` | Disallowed (112-bit symmetric disallowed after 2030) (disallow: 2030-12-31) | non-compliant (Replace legacy algorithm now; 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use) | AES-256-GCM (FIPS 197 / SP 800-38D) | ISO/IEC 27001:2022 A.8.24, NIST SP 800-53 Rev. 5 SC-13 |
-| **P0** | `Legacy API TLS Certificate` | certificate | `broken` | Deprecated after 2030; disallowed after 2035 (disallow: 2035-12-31) | non-compliant (2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use) | ML-KEM-768 (NIST default) / ML-KEM-1024 (CNSA 2.0) for key transport; ML-DSA-65/87 (FIPS 204) for signatures — *Classification inherited from linked cryptographic asset 'RSA-2048'. Certificate expired on 2025-12-31T23:59:59Z.* | ISO/IEC 27001:2022 A.8.24, NIST SP 800-53 Rev. 5 SC-13, NIST SP 800-53 Rev. 5 SC-12 |
+| **P0** | `Legacy API TLS Certificate` | certificate | `broken` | Deprecated after 2030; disallowed after 2035 (disallow: 2035-12-31) | non-compliant (2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use) | Replace the certificate signature with a post-quantum signature algorithm: ML-DSA-65 (NIST) or ML-DSA-87 (CNSA 2.0, FIPS 204), or SLH-DSA (FIPS 205). ML-KEM is a key-encapsulation mechanism for key establishment and does not replace a certificate signature. — *Classification inherited from linked cryptographic asset 'RSA-2048'. Certificate expired on 2025-12-31T23:59:59Z.* | ISO/IEC 27001:2022 A.8.24, NIST SP 800-53 Rev. 5 SC-13, NIST SP 800-53 Rev. 5 SC-12 |
 | **P0** | `SHA-1` | algorithm | `broken` | Deprecated (disallowed in FIPS modules after 2030) (disallow: 2030-12-31) | non-compliant (Replace legacy algorithm now; 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use) | SHA-256 or SHA-384/SHA-512 (SHA-384/512 for CNSA 2.0) | ISO/IEC 27001:2022 A.8.24, NIST SP 800-53 Rev. 5 SC-13 |
 | **P1** | `ECDSA-secp256r1` | algorithm | `quantum-vulnerable` | Deprecated after 2030; disallowed after 2035 (disallow: 2035-12-31) | non-compliant (2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use) | ML-DSA-65 (NIST) or ML-DSA-87 (CNSA 2.0, FIPS 204); SLH-DSA (FIPS 205) for stateless hash-based signatures | ISO/IEC 27001:2022 A.8.24, NIST SP 800-53 Rev. 5 SC-13, NIST SP 800-53 Rev. 5 SC-12 |
 | **P1** | `Gateway Signing Public Key` | related-crypto-material | `quantum-vulnerable` | Deprecated after 2030; disallowed after 2035 (disallow: 2035-12-31) | non-compliant (2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use) | ML-KEM-768 (NIST default) / ML-KEM-1024 (CNSA 2.0) for key transport; ML-DSA-65/87 (FIPS 204) for signatures — *Classification inherited from linked cryptographic asset 'RSA-2048'.* | ISO/IEC 27001:2022 A.8.24, NIST SP 800-53 Rev. 5 SC-13, NIST SP 800-53 Rev. 5 SC-12 |

@@ -93,6 +93,7 @@ class RuleSet:
                     rationale=item["rationale"],
                     controls=tuple(controls),
                     citations=tuple(item.get("citations", [])),
+                    cnsa2_application=item.get("cnsa2_application"),
                     min_key_bits=item.get("min_key_bits"),
                     max_key_bits=item.get("max_key_bits"),
                 )

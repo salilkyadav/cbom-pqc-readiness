@@ -38,7 +38,7 @@ def test_pqc_and_cnsa2_rules():
     assert mlkem1024 is not None and mlkem1024.cnsa2_status == "compliant"
     assert mlkem768 is not None and mlkem768.quantum_status == "quantum-safe" and mlkem768.cnsa2_status == "non-compliant"
     assert mldsa87 is not None and mldsa87.cnsa2_status == "compliant"
-    assert lms is not None and lms.cnsa2_status == "compliant"
+    assert lms is not None and lms.cnsa2_status == "restricted"
 
 
 def test_protocol_matching():

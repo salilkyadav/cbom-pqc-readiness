@@ -31,6 +31,22 @@ CNSA2_WEIGHTS = {
 }
 
 
+CERTIFICATE_SIGNATURE_REPLACEMENT = (
+    "Replace the certificate signature with a post-quantum signature algorithm: "
+    "ML-DSA-65 (NIST) or ML-DSA-87 (CNSA 2.0, FIPS 204), or SLH-DSA (FIPS 205). "
+    "ML-KEM is a key-encapsulation mechanism for key establishment and does not replace a certificate signature."
+)
+
+
+def _certificate_replacement(replacement: str) -> str:
+    """Certificates are signed objects, so never recommend a KEM in place of the signature."""
+    if "ML-KEM" in replacement and "signature" in replacement.lower():
+        return CERTIFICATE_SIGNATURE_REPLACEMENT
+    if replacement.startswith("ML-KEM"):
+        return CERTIFICATE_SIGNATURE_REPLACEMENT
+    return replacement
+
+
 def _parse_iso_dt(value: str | None) -> datetime | None:
     if not value:
         return None
@@ -144,6 +160,11 @@ def assess_cbom_dict(
             if has_pqc_kem and "quantum-vulnerable" not in linked_statuses:
                 tls13_status = "hybrid"
 
+        if rule is not None and asset.asset_type == "certificate":
+            replacement = _certificate_replacement(rule.recommended_replacement)
+        else:
+            replacement = rule.recommended_replacement if rule is not None else ""
+
         if rule is not None:
             priority = "P0" if cert_expired else rule.priority
             status = "broken" if cert_expired and rule.quantum_status != "broken" else rule.quantum_status
@@ -164,10 +185,11 @@ def assess_cbom_dict(
                     nist_disallowed_after=rule.nist_disallowed_after,
                     cnsa2_status=rule.cnsa2_status,
                     cnsa2_deadline=rule.cnsa2_deadline,
-                    recommended_replacement=rule.recommended_replacement,
+                    recommended_replacement=replacement,
                     rationale=rule.rationale,
                     controls=list(rule.controls),
                     citations=list(rule.citations),
+                    cnsa2_application=rule.cnsa2_application,
                     key_bits=asset.key_bits,
                     locations=list(asset.locations),
                     notes=notes,

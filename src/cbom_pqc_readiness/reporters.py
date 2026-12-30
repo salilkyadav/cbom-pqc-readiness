@@ -6,8 +6,35 @@ import csv
 import html
 import io
 import json
+from typing import Any
 
-from .models import AssessmentReport, DiffReport, ValidationResult
+from .models import AssessmentReport, AssetFinding, DiffReport, ValidationResult
+
+SCORE_DISCLAIMER = (
+    "Readiness scores are heuristic indicators computed from per-asset classification weights. "
+    "They are supporting information for review, not an audit opinion, certification, or "
+    "compliance determination. The CNSA 2.0 score weights 'not-applicable' at 0.75 and "
+    "'restricted' at 0.5; a restricted algorithm is acceptable only within its stated application."
+)
+
+def csv_safe(value: Any) -> str:
+    """Neutralize spreadsheet formula injection in a CSV cell.
+
+    A cell whose first non-whitespace character is =, +, - or @, or that starts
+    with a tab, carriage return or newline, is prefixed with a single quote so
+    spreadsheet software treats it as text.
+    """
+    text = "" if value is None else str(value)
+    if text[:1] in ("\t", "\r", "\n") or text.lstrip().startswith(("=", "+", "-", "@")):
+        return "'" + text
+    return text
+
+
+def cnsa2_label(finding: AssetFinding) -> str:
+    """CNSA 2.0 status, including any application restriction."""
+    if finding.cnsa2_application:
+        return f"{finding.cnsa2_status} ({finding.cnsa2_application})"
+    return finding.cnsa2_status
 
 
 def format_assessment_json(report: AssessmentReport) -> str:
@@ -42,7 +69,7 @@ def format_assessment_csv(report: AssessmentReport) -> str:
     for f in report.findings:
         controls = "; ".join(f"{c.framework} {c.control_id}" for c in f.controls)
         writer.writerow(
-            [
+            [csv_safe(cell) for cell in [
                 f.priority,
                 f.bom_ref,
                 f.name,
@@ -53,7 +80,7 @@ def format_assessment_csv(report: AssessmentReport) -> str:
                 f.nist_status,
                 f.nist_deprecated_after or "",
                 f.nist_disallowed_after or "",
-                f.cnsa2_status,
+                cnsa2_label(f),
                 f.cnsa2_deadline or "",
                 f.recommended_replacement,
                 controls,
@@ -65,6 +92,7 @@ def format_assessment_csv(report: AssessmentReport) -> str:
                     if c in report.sources else c
                     for c in f.citations
                 ),
+            ]
             ]
         )
     return buf.getvalue()
@@ -80,6 +108,7 @@ def format_assessment_markdown(report: AssessmentReport) -> str:
         f"- **Overall PQC Readiness Score:** **{report.readiness_score:.1f} / 100**",
         f"- **CNSA 2.0 Readiness Score:** **{report.cnsa2_readiness_score:.1f} / 100**",
         f"- **Total Cryptographic Assets:** {report.total_assets}",
+        f"- **Note:** {SCORE_DISCLAIMER}",
         "",
         "## Summary by Quantum Status",
         "",
@@ -113,7 +142,7 @@ def format_assessment_markdown(report: AssessmentReport) -> str:
         nist_col = f.nist_status
         if f.nist_disallowed_after and f.nist_disallowed_after not in nist_col:
             nist_col = f"{nist_col} (disallow: {f.nist_disallowed_after})"
-        cnsa_col = f.cnsa2_status
+        cnsa_col = cnsa2_label(f)
         if f.cnsa2_deadline:
             cnsa_col = f"{cnsa_col} ({f.cnsa2_deadline})"
         ctrls = ", ".join(f"{c.framework} {c.control_id}" for c in f.controls)
@@ -161,7 +190,7 @@ def format_assessment_html(report: AssessmentReport) -> str:
             f"<td>{html.escape(f.asset_type)}</td>"
             f"<td><code>{html.escape(f.quantum_status)}</code></td>"
             f"<td>{html.escape(f.nist_status)}</td>"
-            f"<td>{html.escape(f.cnsa2_status)}"
+            f"<td>{html.escape(cnsa2_label(f))}"
             + (f"<br><small>{html.escape(f.cnsa2_deadline)}</small>" if f.cnsa2_deadline else "")
             + "</td>"
             f"<td>{html.escape(f.recommended_replacement)}{notes}</td>"
@@ -198,6 +227,7 @@ def format_assessment_html(report: AssessmentReport) -> str:
     <div class="card"><div class="label">Total Crypto Assets</div><div class="value">{report.total_assets}</div></div>
     <div class="card"><div class="label">P0 Immediate / P1 High</div><div class="value">{report.priority_counts.get('P0', 0)} / {report.priority_counts.get('P1', 0)}</div></div>
   </div>
+  <p><small>{html.escape(SCORE_DISCLAIMER)}</small></p>
   <h2>Prioritized Findings</h2>
   <table>
     <thead>
@@ -225,6 +255,7 @@ def format_diff_markdown(diff: DiffReport) -> str:
         f"- **Readiness Delta:** **{sign}{diff.score_delta:.1f}**",
         f"- **Added:** {len(diff.added_assets)} | **Removed:** {len(diff.removed_assets)} | **Changed:** {len(diff.changed_assets)}",
         f"- **Regressions:** {len(diff.regressions)} | **Improvements:** {len(diff.improvements)}",
+        f"- **Note:** {SCORE_DISCLAIMER}",
         "",
     ]
     if diff.regressions:
