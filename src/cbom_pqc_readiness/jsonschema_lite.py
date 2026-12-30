@@ -34,7 +34,7 @@ class SchemaError(Exception):
 
 @lru_cache(maxsize=8)
 def _load_schema_file(spec_version: str, filename: str) -> dict[str, Any]:
-    path = resources.files("cbom_pqc_readiness.data").joinpath("schemas", spec_version, filename)
+    path = resources.files("cbom_pqc_readiness.data").joinpath("schemas").joinpath(spec_version).joinpath(filename)
     return json.loads(path.read_text(encoding="utf-8"))
 
 
