@@ -23,6 +23,10 @@ def load_cbom_json(path: str | Path) -> dict[str, Any]:
 def _infer_key_bits(name: str, param_set: str | None, explicit_size: Any) -> int | None:
     if isinstance(explicit_size, int) and explicit_size > 0:
         return explicit_size
+    # In SSH/OpenSSL signature names such as rsa-sha2-512 the number is the hash
+    # output length, not the RSA modulus size.
+    if re.search(r"rsa[-_ ]?sha", name or "", re.IGNORECASE):
+        return None
     if param_set and str(param_set).isdigit():
         return int(param_set)
     match = _KEY_SIZE_RE.search(name or "")
@@ -77,7 +81,8 @@ def parse_cbom(bom: dict[str, Any]) -> tuple[str, str | None, list[CryptoAsset]]
 
         primitive = alg.get("primitive")
         param_set = alg.get("parameterSetIdentifier")
-        curve = alg.get("curve")
+        curve = alg.get("curve") or alg.get("ellipticCurve")
+        algorithm_family = alg.get("algorithmFamily")
         mode = alg.get("mode")
         # classicalSecurityLevel is security bits (e.g. 112/128), not RSA modulus bits;
         # only use rcm.size as explicit key_bits.
@@ -99,6 +104,11 @@ def parse_cbom(bom: dict[str, Any]) -> tuple[str, str | None, list[CryptoAsset]]
                     related_refs.append(str(alg_ref))
         for ref in proto.get("cryptoRefArray") or []:
             related_refs.append(str(ref))
+        # CycloneDX 1.7 relatedCryptographicAssets on certificates, keys and protocols.
+        for props in (cert, rcm, proto):
+            for rel in props.get("relatedCryptographicAssets") or []:
+                if isinstance(rel, dict) and rel.get("ref"):
+                    related_refs.append(str(rel["ref"]))
 
         assets.append(
             CryptoAsset(
@@ -109,6 +119,7 @@ def parse_cbom(bom: dict[str, Any]) -> tuple[str, str | None, list[CryptoAsset]]
                 parameter_set=str(param_set) if param_set is not None else None,
                 key_bits=key_bits,
                 curve=str(curve) if curve is not None else None,
+                algorithm_family=str(algorithm_family) if algorithm_family is not None else None,
                 mode=str(mode) if mode is not None else None,
                 protocol_type=proto.get("type"),
                 protocol_version=str(proto["version"]) if proto.get("version") is not None else None,

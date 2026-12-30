@@ -209,4 +209,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    return int(args.func(args))
+    try:
+        return int(args.func(args))
+    except FileNotFoundError as exc:
+        print(f"cbom-pqc: {exc}", file=sys.stderr)
+        return 1
+    except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+        print(f"cbom-pqc: {exc}", file=sys.stderr)
+        return 1

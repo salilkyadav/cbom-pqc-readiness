@@ -17,7 +17,7 @@ Most Cryptography Bill of Materials (CBOM) tools — such as PQCA's CBOMkit / `s
 | --- | --- |
 | `cbom-pqc assess <cbom.json>` | Classify every cryptographic asset by quantum threat (Shor, Grover, classical/broken, hybrid, quantum-safe), compute PQC & CNSA 2.0 readiness scores (0–100), and emit Markdown, HTML, CSV, or JSON reports. |
 | `cbom-pqc scan <dir>` | Offline-only local directory scanner for source code, dependency manifests, PEM/DER X.509 certificates, and TLS/SSH configs (`nginx.conf`, `sshd_config`, `httpd.conf`, `haproxy.cfg`) that outputs a valid CycloneDX 1.6 CBOM. |
-| `cbom-pqc validate <cbom.json>` | Validate CycloneDX 1.6/1.7 CBOM structure and run semantic lint checks (dangling `bom-ref` links, exposed private-key `value` fields, expired certificates, missing parameter sets). |
+| `cbom-pqc validate <cbom.json>` | Lint CycloneDX 1.6/1.7 CBOM structure (required fields, asset types, and version-specific primitive and protocol enums) and run semantic checks (dangling `bom-ref` links, exposed secret `value` fields, expired certificates, missing parameter sets). This is not a full JSON Schema validation. |
 | `cbom-pqc diff <base.json> <target.json>` | Compare two CBOMs to measure migration score delta, retired vulnerable assets, and newly introduced PQC regressions. |
 | `cbom-pqc rules` | Inspect the built-in PQC classification rules and primary-source citations. |
 
@@ -61,7 +61,7 @@ Running `cbom-pqc assess samples/legacy-enterprise-cbom.json`:
 # Post-Quantum Cryptography (PQC) Readiness Report
 
 - **Source CBOM:** `samples/legacy-enterprise-cbom.json` (CycloneDX `1.6`)
-- **Ruleset Version:** `2026.12.1`
+- **Ruleset Version:** `2026.12.2`
 - **Overall PQC Readiness Score:** **21.1 / 100**
 - **CNSA 2.0 Readiness Score:** **0.0 / 100**
 - **Total Cryptographic Assets:** 9

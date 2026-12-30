@@ -4,6 +4,19 @@ All notable changes to `cbom-pqc-readiness` are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- Stopped classifying OpenSSH hybrid names that end in `-sha512` (for example `sntrup761x25519-sha512`) as SHA-512, which had reported them as quantum-safe and CNSA 2.0 compliant. `mlkem768x25519-sha256` is now hybrid.
+- Classified SSH names `rsa-sha2-256`, `rsa-sha2-512`, `curve25519-sha256`, and `dh-group*` instead of leaving them unclassified. The hash length in `rsa-sha2-*` is no longer treated as an RSA modulus size.
+- Stopped treating SHA-512/224 and SHA-512/256 as SHA-512 / CNSA 2.0 compliant.
+- TLS 1.3 is no longer labelled `hybrid` unless a linked ML-KEM or hybrid KEM is present and no linked algorithm is quantum-vulnerable. Its CNSA 2.0 status is `non-compliant` until the negotiated algorithms are verified.
+- Accepted CycloneDX 1.7 `key-wrap` primitives and 1.7 protocol types (`dtls`, `quic`, and others) in `validate`, while still rejecting them for 1.6.
+- Read CycloneDX 1.7 `algorithmFamily`, `ellipticCurve`, and `relatedCryptographicAssets` so certificates and keys linked that way inherit a classification.
+- Limited ASN.1 nesting depth so a crafted DER file cannot crash `scan`.
+- Skipped file symlinks that resolve outside the scanned directory, detected private keys in `.key` files and encrypted/OpenSSH private-key headers without copying key material, and rejected a scan target that is not a directory.
+- Reported input errors (missing file, invalid JSON) without a traceback.
+- Cleared non-date text (`Deprecated`, `Disallowed`) from the `nist_deprecated_after` and `nist_disallowed_after` fields.
+- Flagged populated `value` fields on `shared-secret` material.
+
 ### Changed
 - Updated the classification ruleset to version `2026.12.2` and verified CNSA 2.0 dates, algorithms, and requirements against NSA's [The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ](https://www.nsa.gov/resources/cnsa-suite/), Ver. 2.2, October 2026, U/OO/6072712-26 | PP-26-3194.
 - All three main CNSA 2.0 dates (2027-01-01, 2030-12-31, 2031-12-31) now appear consistently in deadlines for non-compliant assets.

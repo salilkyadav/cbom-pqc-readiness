@@ -51,6 +51,7 @@ class CryptoAsset:
     parameter_set: str | None = None
     key_bits: int | None = None
     curve: str | None = None
+    algorithm_family: str | None = None
     mode: str | None = None
     protocol_type: str | None = None
     protocol_version: str | None = None

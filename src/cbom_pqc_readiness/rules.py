@@ -150,6 +150,8 @@ class RuleSet:
             parts.append(asset.name)
         if asset.curve:
             parts.append(asset.curve)
+        if asset.algorithm_family:
+            parts.append(asset.algorithm_family)
         if asset.parameter_set and asset.name:
             parts.append(f"{asset.name}-{asset.parameter_set}")
         if asset.primitive:

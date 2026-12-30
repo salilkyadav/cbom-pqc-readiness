@@ -66,7 +66,12 @@ class _DerNode:
     children: list[_DerNode]
 
 
-def _read_tlv(data: bytes, offset: int) -> tuple[_DerNode, int]:
+_MAX_DER_DEPTH = 32
+
+
+def _read_tlv(data: bytes, offset: int, depth: int = 0) -> tuple[_DerNode, int]:
+    if depth > _MAX_DER_DEPTH:
+        raise ValueError("DER nesting exceeds supported depth")
     if offset >= len(data):
         raise ValueError("Truncated DER data")
     tag = data[offset]
@@ -93,7 +98,7 @@ def _read_tlv(data: bytes, offset: int) -> tuple[_DerNode, int]:
     if is_constructed:
         pos = 0
         while pos < len(val):
-            child, pos = _read_tlv(val, pos)
+            child, pos = _read_tlv(val, pos, depth + 1)
             children.append(child)
     return _DerNode(tag=tag, value=val, children=children), end
 

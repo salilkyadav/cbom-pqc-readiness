@@ -119,14 +119,36 @@ def assess_cbom_dict(
                     linked_rule = rs.match(by_ref[ref])
                     if linked_rule:
                         linked_statuses.append(linked_rule.quantum_status)
-            if "quantum-safe" in linked_statuses and "quantum-vulnerable" not in linked_statuses:
+            if "quantum-safe" in linked_statuses and "quantum-vulnerable" not in linked_statuses and "hybrid" not in linked_statuses:
                 notes.append("Linked cryptographic references indicate PQC algorithm support.")
             elif "hybrid" in linked_statuses:
                 notes.append("Linked cryptographic references include hybrid PQC key exchange.")
 
+        tls13_status = None
+        if (
+            rule is not None
+            and rule.rule_id == "PQC-PROTO-TLS-13"
+            and asset.related_refs
+        ):
+            linked_rules = []
+            for ref in asset.related_refs:
+                if ref in by_ref:
+                    linked_rule = rs.match(by_ref[ref])
+                    if linked_rule:
+                        linked_rules.append(linked_rule)
+            linked_statuses = [lr.quantum_status for lr in linked_rules]
+            has_pqc_kem = any(
+                lr.rule_id.startswith("PQC-SAFE-MLKEM") or lr.rule_id == "PQC-HYB-KEM"
+                for lr in linked_rules
+            )
+            if has_pqc_kem and "quantum-vulnerable" not in linked_statuses:
+                tls13_status = "hybrid"
+
         if rule is not None:
             priority = "P0" if cert_expired else rule.priority
             status = "broken" if cert_expired and rule.quantum_status != "broken" else rule.quantum_status
+            if tls13_status and not cert_expired:
+                status = tls13_status
             findings.append(
                 AssetFinding(
                     bom_ref=asset.bom_ref,

@@ -28,8 +28,26 @@ VALID_PRIMITIVES = {
     "other",
     "unknown",
 }
+# CycloneDX 1.7 added the key-wrap primitive and additional protocol types.
+PRIMITIVES_1_7 = VALID_PRIMITIVES | {"key-wrap"}
 VALID_PROTOCOL_TYPES = {"tls", "ssh", "ipsec", "ike", "sstp", "wpa", "other", "unknown"}
-SENSITIVE_RCM_TYPES = {"private-key", "secret-key", "password", "credential", "token", "seed"}
+PROTOCOL_TYPES_1_7 = VALID_PROTOCOL_TYPES | {
+    "dtls",
+    "quic",
+    "eap-aka",
+    "eap-aka-prime",
+    "prins",
+    "5g-aka",
+}
+SENSITIVE_RCM_TYPES = {
+    "private-key",
+    "secret-key",
+    "password",
+    "credential",
+    "token",
+    "seed",
+    "shared-secret",
+}
 
 
 def _parse_dt(val: str | None) -> datetime | None:
@@ -185,7 +203,8 @@ def validate_cbom_dict(
                 )
             else:
                 prim = alg.get("primitive")
-                if prim and prim not in VALID_PRIMITIVES:
+                allowed_primitives = PRIMITIVES_1_7 if spec_version == "1.7" else VALID_PRIMITIVES
+                if prim and prim not in allowed_primitives:
                     issues.append(
                         ValidationIssue(
                             severity="error",
@@ -251,7 +270,8 @@ def validate_cbom_dict(
                 )
             else:
                 ptype = proto.get("type")
-                if ptype and ptype not in VALID_PROTOCOL_TYPES:
+                allowed_protocols = PROTOCOL_TYPES_1_7 if spec_version == "1.7" else VALID_PROTOCOL_TYPES
+                if ptype and ptype not in allowed_protocols:
                     issues.append(
                         ValidationIssue(
                             severity="error",
@@ -285,6 +305,16 @@ def validate_cbom_dict(
                     )
                 )
             else:
+                for rel in rcm.get("relatedCryptographicAssets") or []:
+                    if isinstance(rel, dict) and rel.get("ref") and str(rel["ref"]) not in all_refs:
+                        issues.append(
+                            ValidationIssue(
+                                severity="error",
+                                code="CBOM-041",
+                                path=f"{cpath}.cryptoProperties.relatedCryptoMaterialProperties.relatedCryptographicAssets",
+                                message=f"Dangling related cryptographic asset reference '{rel['ref']}'.",
+                            )
+                        )
                 if rcm.get("algorithmRef") and str(rcm["algorithmRef"]) not in all_refs:
                     issues.append(
                         ValidationIssue(

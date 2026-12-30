@@ -115,6 +115,8 @@ def scan_directory(root_dir: str | Path) -> dict[str, Any]:
     root = Path(root_dir).resolve()
     if not root.exists():
         raise FileNotFoundError(f"Scan target does not exist: {root}")
+    if not root.is_dir():
+        raise NotADirectoryError(f"Scan target is not a directory: {root}")
 
     components_by_ref: dict[str, dict[str, Any]] = {}
     libraries_found: set[str] = set()
@@ -187,15 +189,29 @@ def scan_directory(root_dir: str | Path) -> dict[str, Any]:
         for fname in sorted(filenames):
             fpath = Path(dirpath) / fname
             rel_path = str(fpath.relative_to(root))
+            if fpath.is_symlink():
+                try:
+                    resolved = fpath.resolve()
+                    resolved.relative_to(root)
+                except (OSError, ValueError):
+                    continue
+                if not resolved.is_file():
+                    continue
             lower_name = fname.lower()
             ext = fpath.suffix.lower()
 
-            if ext in {".pem", ".crt", ".cer"}:
+            if ext in {".pem", ".crt", ".cer", ".key"}:
                 try:
                     text = fpath.read_text(encoding="utf-8", errors="ignore")
                 except OSError:
                     continue
-                if "BEGIN PRIVATE KEY" in text or "BEGIN RSA PRIVATE KEY" in text or "BEGIN EC PRIVATE KEY" in text:
+                if (
+                    "BEGIN PRIVATE KEY" in text
+                    or "BEGIN RSA PRIVATE KEY" in text
+                    or "BEGIN EC PRIVATE KEY" in text
+                    or "BEGIN ENCRYPTED PRIVATE KEY" in text
+                    or "BEGIN OPENSSH PRIVATE KEY" in text
+                ):
                     key_ref = f"key-{_slug(rel_path)}"
                     components_by_ref[key_ref] = {
                         "type": "cryptographic-asset",
