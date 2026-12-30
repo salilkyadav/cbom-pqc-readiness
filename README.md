@@ -1,2 +1,124 @@
 # cbom-pqc-readiness
-Offline CycloneDX CBOM to Post-Quantum Cryptography (PQC) readiness toolkit — NIST IR 8547, FIPS 203/204/205, CNSA 2.0, and GRC control mapping
+
+**Offline CycloneDX CBOM to Post-Quantum Cryptography (PQC) readiness assessment, linting, diffing, and GRC control mapping CLI.**
+
+Most Cryptography Bill of Materials (CBOM) tools — such as PQCA's CBOMkit / `sonar-cryptography` and OWASP `cdxgen` — focus on *discovering* cryptographic assets and emitting CycloneDX JSON. **`cbom-pqc-readiness`** picks up where discovery leaves off: it turns any CycloneDX 1.6 or 1.7 CBOM into a prioritized post-quantum migration plan mapped to **NIST IR 8547 (Final, October 2026)**, **NIST FIPS 203/204/205**, **NSA CNSA 2.0**, and **GRC controls** (ISO/IEC 27001:2022 A.8.24, NIST SP 800-53 Rev. 5 SC-12/SC-13, NIST CSF 2.0 PR.DS-02).
+
+- **Zero mandatory runtime dependencies** — pure Python 3.10+ standard library (including a built-in ASN.1 DER X.509 certificate reader).
+- **100% offline** — never scans live hosts, never makes network requests, and never exports private key material.
+- **CI/CD ready** — exit-code gates (`--fail-on P0|P1|P2|P3` and `diff --fail-on-regression`), plus Markdown, HTML, CSV, and JSON outputs.
+- **Transparent, cited rules** — every algorithm and protocol classification lives in `src/cbom_pqc_readiness/data/pqc_rules.json` with primary-source citations and can be overridden with `--rules`.
+
+---
+
+## Features
+
+| Command | Purpose |
+| --- | --- |
+| `cbom-pqc assess <cbom.json>` | Classify every cryptographic asset by quantum threat (Shor, Grover, classical/broken, hybrid, quantum-safe), compute PQC & CNSA 2.0 readiness scores (0–100), and emit Markdown, HTML, CSV, or JSON reports. |
+| `cbom-pqc scan <dir>` | Offline-only local directory scanner for source code, dependency manifests, PEM/DER X.509 certificates, and TLS/SSH configs (`nginx.conf`, `sshd_config`, `httpd.conf`, `haproxy.cfg`) that outputs a valid CycloneDX 1.6 CBOM. |
+| `cbom-pqc validate <cbom.json>` | Validate CycloneDX 1.6/1.7 CBOM structure and run semantic lint checks (dangling `bom-ref` links, exposed private-key `value` fields, expired certificates, missing parameter sets). |
+| `cbom-pqc diff <base.json> <target.json>` | Compare two CBOMs to measure migration score delta, retired vulnerable assets, and newly introduced PQC regressions. |
+| `cbom-pqc rules` | Inspect the built-in PQC classification rules and primary-source citations. |
+
+---
+
+## Quick Start
+
+```bash
+# Install from source (Python 3.10+)
+pip install .
+
+# Or editable install with dev tools (pytest, ruff)
+pip install -e ".[dev]"
+
+# 1. Assess a CycloneDX 1.6/1.7 CBOM (Markdown, HTML, CSV, or JSON)
+cbom-pqc assess samples/legacy-enterprise-cbom.json
+cbom-pqc assess samples/legacy-enterprise-cbom.json -f html -o report.html
+cbom-pqc assess samples/legacy-enterprise-cbom.json -f csv -o report.csv
+
+# 2. Enforce a CI gate (exits with code 2 if any P0 or P1 finding exists)
+cbom-pqc assess samples/legacy-enterprise-cbom.json --fail-on P1
+
+# 3. Validate and lint a CBOM
+cbom-pqc validate samples/cnsa2-ready-cbom.json
+
+# 4. Track migration progress between two CBOMs
+cbom-pqc diff samples/legacy-enterprise-cbom.json samples/hybrid-transition-cbom.json
+
+# 5. Generate a basic CycloneDX 1.6 CBOM from a local folder (offline only)
+cbom-pqc scan samples/sample-project -o scanned-cbom.json
+cbom-pqc assess scanned-cbom.json
+```
+
+---
+
+## Sample Output
+
+Running `cbom-pqc assess samples/legacy-enterprise-cbom.json`:
+
+```markdown
+# Post-Quantum Cryptography (PQC) Readiness Report
+
+- **Source CBOM:** `samples/legacy-enterprise-cbom.json` (CycloneDX `1.6`)
+- **Ruleset Version:** `2026.12.1`
+- **Overall PQC Readiness Score:** **21.1 / 100**
+- **CNSA 2.0 Readiness Score:** **0.0 / 100**
+- **Total Cryptographic Assets:** 9
+
+| Priority | Meaning | Count |
+| --- | --- | ---: |
+| **P0** | Immediate remediation (classically broken / disallowed / expired) | 3 |
+| **P1** | High priority (Shor-vulnerable public-key / TLS 1.2; HNDL exposure) | 4 |
+| **P2** | Medium priority (Grover-weakened symmetric / unclassified review) | 1 |
+| **P3** | Low priority (hybrid / transitional / CNSA 2.0 parameter upgrade) | 1 |
+| **P4** | Ready (quantum-safe approved algorithm) | 0 |
+```
+
+Full generated sample reports are included in [`samples/reports/`](samples/reports/):
+- [`legacy-assessment.md`](samples/reports/legacy-assessment.md)
+- [`legacy-assessment.html`](samples/reports/legacy-assessment.html)
+- [`legacy-assessment.csv`](samples/reports/legacy-assessment.csv)
+- [`migration-diff.md`](samples/reports/migration-diff.md)
+
+---
+
+## Post-Quantum Transition Timelines & Primary Sources
+
+All dates in `pqc_rules.json` are verified against primary publications as of **December 2026**:
+
+| Standard / Policy | Scope | Key Milestones & Algorithm Requirements | Primary Source |
+| --- | --- | --- | --- |
+| **NIST IR 8547 (Final)** *(Published Oct 27, 2026)* | Public-key & symmetric transition guidance | All quantum-vulnerable public-key algorithms (RSA, ECDSA, EdDSA, DH, ECDH, MQV) at **every key size (>=112-bit)** are **deprecated after 2030** and **disallowed after 2035**. 112-bit symmetric (3DES) and SHA-1 disallowed in FIPS modules after 2030. **ML-KEM-768** is NIST's recommended default KEM; hybrid key establishment and dual signatures are accommodated in FIPS 140 validation. | [NIST IR 8547 Final](https://csrc.nist.gov/pubs/ir/8547/final) · [DOI](https://doi.org/10.6028/NIST.IR.8547) |
+| **NIST FIPS 203, 204, 205** *(Published Aug 13, 2024)* | Standardized PQC algorithms | **FIPS 203** (ML-KEM: 512/768/1024), **FIPS 204** (ML-DSA: 44/65/87), **FIPS 205** (SLH-DSA). **FIPS 206** (FN-DSA / FALCON) and **HQC-KEM** (selected Mar 11, 2025, NIST IR 8545) are under development. Stateful hash-based signatures (LMS/XMSS) are in **SP 800-208**. | [NIST CSRC PQC](https://csrc.nist.gov/projects/post-quantum-cryptography/post-quantum-cryptography-standardization) |
+| **EO 14412 & OMB M-26-15** *(June 2026)* | U.S. federal priority systems | High-Value Assets / high-impact systems must adopt PQC key establishment by **Dec 31, 2030** and PQC digital signatures by **Dec 31, 2031**; TLS 1.3 support by **Jan 2, 2030**; cryptographic inventories feeding CBOMs in Phase 1 (2026–2027). | [OMB M-26-15 (PDF)](https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf) |
+| **NSA CNSA 2.0** *(FAQ v2.2 & Dec 2026 advisory)* | U.S. National Security Systems (NSS) | Required suite: **ML-KEM-1024**, **ML-DSA-87**, **LMS/XMSS** (software/firmware signing), **AES-256**, **SHA-384/SHA-512**, **TLS 1.3**. Key gates: **Jan 1, 2027** (new NSS acquisitions), **Dec 31, 2030** (legacy phase-out; software/firmware signing & networking exclusive use), **Dec 31, 2031** (CNSA 2.0 mandated across NSS per FAQ v2.2). *(Organizations selling into NSS should verify product-category exceptions directly in the latest NSA CNSA 2.0 FAQ.)* | [NSA CNSA Suite](https://www.nsa.gov/resources/cnsa-suite/) · [NSA CNSA 2.0 Advisory PDF](https://media.defense.gov/2025/May/30/2003728741/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS.PDF) |
+| **CycloneDX CBOM (1.6 / 1.7)** | CBOM schema | CBOM introduced in **CycloneDX 1.6** (Apr 2024 / ECMA-424 1st Ed.) and extended in **CycloneDX 1.7** (Oct 21, 2025) with standardized algorithm families and elliptic curves. | [CycloneDX CBOM](https://cyclonedx.org/capabilities/cbom/) · [Spec 1.7](https://github.com/CycloneDX/specification/releases/tag/1.7) |
+
+---
+
+## GRC Control Mapping
+
+Each finding includes control references to support audit evidence and risk registers:
+- **ISO/IEC 27001:2022 A.8.24** — cryptographic policy, approved algorithms, and key lifecycle management *(control identifier and original summary only; no copyrighted ISO standard text is reproduced)*.
+- **NIST SP 800-53 Rev. 5** — `SC-12` (Cryptographic Key Establishment and Management), `SC-13` (Cryptographic Protection), and `SC-8` (Transmission Confidentiality and Integrity).
+- **NIST CSF 2.0** — `PR.DS-02` (Data-in-transit protection).
+
+---
+
+## Custom Rules
+
+Override or extend classifications for internal cryptographic standards by copying `src/cbom_pqc_readiness/data/pqc_rules.json` and passing `--rules my-rules.json` to `assess`, `diff`, or `rules`.
+
+---
+
+## Related Projects
+
+- [**iso27001-42001-crosswalk**](https://github.com/salilkyadav/iso27001-42001-crosswalk) — ISO/IEC 27001:2022 and ISO/IEC 42001:2023 Annex A crosswalk with NIST CSF 2.0 / AI RMF mappings and Statement of Applicability tooling.
+- [**oscal-starter-kit**](https://github.com/salilkyadav/oscal-starter-kit) — End-to-end NIST OSCAL learning kit from Catalog to POA&M with schema-validated examples and templates.
+
+---
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).

@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cbom-pqc-readiness"
+version = "0.1.0"
+description = "Offline CycloneDX CBOM to Post-Quantum Cryptography (PQC) readiness assessment, linting, diffing, and GRC control mapping CLI."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+authors = [
+  { name = "Salil Kumar Yadav" }
+]
+keywords = [
+  "cbom",
+  "cyclonedx",
+  "post-quantum",
+  "pqc",
+  "cryptography",
+  "crypto-agility",
+  "sbom",
+  "nist",
+  "cnsa"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "Intended Audience :: System Administrators",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security :: Cryptography",
+  "Topic :: Software Development :: Quality Assurance"
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6.0"
+]
+
+[project.scripts]
+cbom-pqc = "cbom_pqc_readiness.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/salilkyadav/cbom-pqc-readiness"
+Repository = "https://github.com/salilkyadav/cbom-pqc-readiness"
+Issues = "https://github.com/salilkyadav/cbom-pqc-readiness/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cbom_pqc_readiness = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
