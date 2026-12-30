@@ -30,7 +30,7 @@ class PqcRule:
     nist_status: str
     nist_deprecated_after: str | None
     nist_disallowed_after: str | None
-    cnsa2_status: str  # compliant | non-compliant | transitional | not-applicable
+    cnsa2_status: str  # compliant | non-compliant | transitional | restricted | not-applicable
     cnsa2_deadline: str | None
     recommended_replacement: str
     rationale: str
@@ -129,6 +129,7 @@ class AssessmentReport:
     priority_counts: dict[str, int]
     findings: list[AssetFinding]
     ruleset_version: str
+    sources: dict[str, dict[str, str]] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -137,6 +138,7 @@ class AssessmentReport:
             "bom_serial_number": self.bom_serial_number,
             "generated_at": self.generated_at,
             "ruleset_version": self.ruleset_version,
+            "sources": self.sources,
             "summary": {
                 "total_assets": self.total_assets,
                 "readiness_score": self.readiness_score,

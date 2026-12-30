@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.1",
+  "version": "2026.12.2",
   "last_verified": "2026-12-30",
   "sources": {
     "NIST-IR-8547": {
@@ -34,14 +34,22 @@
       "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"
     },
     "NSA-CNSA-2.0": {
-      "title": "NSA Commercial National Security Algorithm Suite (CNSA) 2.0",
-      "published": "2022-09 (updated FAQ v2.2 & Dec 2026 advisory)",
+      "title": "NSA \"The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ\", Ver. 2.2, October 2026, U/OO/6072712-26 | PP-26-3194",
+      "published": "2026-10",
+      "version": "2.2",
+      "identifier": "U/OO/6072712-26 | PP-26-3194",
       "url": "https://www.nsa.gov/resources/cnsa-suite/"
     },
     "OMB-M-26-15": {
       "title": "OMB Memorandum M-26-15: Execution of the Migration to Post-Quantum Cryptography",
       "published": "2026-06-24",
       "url": "https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf"
+    },
+    "NSA-CNSA-2.0-v2.1": {
+      "title": "NSA \"The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ\", Ver. 2.1, December 2024 (superseded)",
+      "published": "2024-12",
+      "version": "2.1",
+      "url": "https://www.nsa.gov/resources/cnsa-suite/"
     }
   },
   "default_controls": {
@@ -105,7 +113,7 @@
       "nist_deprecated_after": "Disallowed",
       "nist_disallowed_after": "Disallowed",
       "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "Immediate",
+      "cnsa2_deadline": "Replace legacy algorithm now; 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "SHA-256 or SHA-384/SHA-512 (SHA-384/512 for CNSA 2.0)",
       "rationale": "MD5 is classically broken for collision resistance and disallowed for security uses.",
       "control_groups": [
@@ -135,7 +143,7 @@
       "nist_deprecated_after": "Deprecated",
       "nist_disallowed_after": "2030-12-31",
       "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "Immediate",
+      "cnsa2_deadline": "Replace legacy algorithm now; 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "SHA-256 or SHA-384/SHA-512 (SHA-384/512 for CNSA 2.0)",
       "rationale": "SHA-1 has practical collision attacks (<80-bit collision strength) and is deprecated for all remaining uses under NIST IR 8547 (Final).",
       "control_groups": [
@@ -170,7 +178,7 @@
       "nist_deprecated_after": "Deprecated",
       "nist_disallowed_after": "2030-12-31",
       "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "Immediate",
+      "cnsa2_deadline": "Replace legacy algorithm now; 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "AES-256-GCM (FIPS 197 / SP 800-38D)",
       "rationale": "DES and RC4 are classically broken; 3DES (TDEA) is limited to 112-bit security and Sweet32 block-size weaknesses.",
       "control_groups": [
@@ -203,7 +211,7 @@
       "nist_deprecated_after": "Disallowed",
       "nist_disallowed_after": "Disallowed",
       "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "Immediate",
+      "cnsa2_deadline": "Replace legacy algorithm now; 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "ML-KEM-768/1024 (FIPS 203) for key establishment; ML-DSA-65/87 (FIPS 204) for signatures",
       "rationale": "RSA keys shorter than 2048 bits are classically weak and disallowed under NIST SP 800-131A Rev. 2, in addition to being broken by Shor's algorithm.",
       "control_groups": [
@@ -234,7 +242,7 @@
       "nist_deprecated_after": "Disallowed",
       "nist_disallowed_after": "Disallowed",
       "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "Immediate",
+      "cnsa2_deadline": "Replace legacy algorithm now; 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "ML-DSA-65/87 (FIPS 204) or SLH-DSA (FIPS 205)",
       "rationale": "DSA was removed for new signature generation in FIPS 186-5 and is vulnerable to Shor's algorithm.",
       "control_groups": [
@@ -244,6 +252,43 @@
       "citations": [
         "NIST-IR-8547",
         "NIST-FIPS-204"
+      ]
+    },
+    {
+      "rule_id": "PQC-HYB-KEM",
+      "name": "Hybrid PQC Key Exchange (e.g., X25519MLKEM768 / SecP256r1MLKEM768)",
+      "family": "Hybrid ML-KEM",
+      "asset_category": "algorithm",
+      "patterns": [
+        "x25519mlkem",
+        "secp256r1mlkem",
+        "secp384r1mlkem",
+        "mlkem.*hybrid",
+        "hybrid.*ml-?kem",
+        "kyber.*x25519",
+        "x25519.*kyber",
+        "hybrid[-_ ]?ml-?dsa",
+        "ml-?dsa.*hybrid",
+        "^composite[-_ ].*(ml-?dsa|ml-?kem)"
+      ],
+      "quantum_status": "hybrid",
+      "quantum_threat": "none",
+      "priority": "P3",
+      "nist_status": "Accommodated for FIPS 140 validation (NIST IR 8547 Final)",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "Use ML-KEM-768 or a hybrid for general NIST use if desired; for CNSA 2.0 use ML-KEM-1024 or a hybrid that NSA has specifically identified as compliant",
+      "rationale": "Combines classical ECDH with FIPS 203 ML-KEM. NSA does not require hybrids; only a hybrid identified in NSA public guidance is CNSA 2.0 compliant (for example, the NSA IKEv2 profile fortified with ML-KEM-1024). A hybrid using ML-KEM-768 is not that solution. Draft Kyber variants should be updated to finalized FIPS 203 ML-KEM.",
+      "control_groups": [
+        "cryptography",
+        "transport"
+      ],
+      "citations": [
+        "NIST-IR-8547",
+        "NIST-FIPS-203",
+        "NSA-CNSA-2.0"
       ]
     },
     {
@@ -272,7 +317,7 @@
       "nist_deprecated_after": "2030-12-31",
       "nist_disallowed_after": "2035-12-31",
       "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "2030-12-31 (new NSS acquisitions 2027-01-01)",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "ML-KEM-768 (NIST default) / ML-KEM-1024 (CNSA 2.0) for key transport; ML-DSA-65/87 (FIPS 204) for signatures",
       "rationale": "RSA at every key size is vulnerable to Shor's algorithm. NIST IR 8547 (Final, Oct 2026) deprecates all RSA key sizes after 2030 and disallows them after 2035.",
       "control_groups": [
@@ -312,7 +357,7 @@
       "nist_deprecated_after": "2030-12-31",
       "nist_disallowed_after": "2035-12-31",
       "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "2030-12-31 (new NSS acquisitions 2027-01-01)",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "ML-DSA-65 (NIST) or ML-DSA-87 (CNSA 2.0, FIPS 204); SLH-DSA (FIPS 205) for stateless hash-based signatures",
       "rationale": "Elliptic-curve discrete logarithm signatures are broken by Shor's algorithm. NIST IR 8547 (Final) deprecates all ECDSA sizes after 2030 and disallows them after 2035.",
       "control_groups": [
@@ -343,7 +388,7 @@
       "nist_deprecated_after": "2030-12-31",
       "nist_disallowed_after": "2035-12-31",
       "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "2030-12-31 (new NSS acquisitions 2027-01-01)",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "ML-DSA-65/87 (FIPS 204) or SLH-DSA (FIPS 205)",
       "rationale": "Ed25519 and Ed448 rely on elliptic-curve discrete logarithms and are vulnerable to Shor's algorithm. NIST IR 8547 (Final) deprecates EdDSA after 2030 and disallows it after 2035.",
       "control_groups": [
@@ -381,7 +426,7 @@
       "nist_deprecated_after": "2030-12-31",
       "nist_disallowed_after": "2035-12-31",
       "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "2030-12-31 (new NSS acquisitions 2027-01-01)",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "ML-KEM-768 (NIST default) or X25519MLKEM768 hybrid; ML-KEM-1024 for CNSA 2.0",
       "rationale": "Classical key exchange is exposed to Harvest-Now, Decrypt-Later (HNDL) attacks today. Prioritize migrating key establishment first.",
       "control_groups": [
@@ -397,157 +442,30 @@
       ]
     },
     {
-      "rule_id": "PQC-HYB-KEM",
-      "name": "Hybrid PQC Key Exchange (e.g., X25519MLKEM768 / SecP256r1MLKEM768)",
-      "family": "Hybrid ML-KEM",
+      "rule_id": "PQC-REVIEW-PRESTANDARD",
+      "name": "Pre-standard CRYSTALS-Kyber / CRYSTALS-Dilithium",
+      "family": "Pre-standard lattice PQC",
       "asset_category": "algorithm",
       "patterns": [
-        "x25519mlkem",
-        "secp256r1mlkem",
-        "secp384r1mlkem",
-        "mlkem.*hybrid",
-        "hybrid.*ml-?kem",
-        "kyber.*x25519",
-        "x25519.*kyber"
+        "(?<!ml-kem-)(?<!mlkem)kyber",
+        "dilithium"
       ],
-      "quantum_status": "hybrid",
-      "quantum_threat": "none",
-      "priority": "P3",
-      "nist_status": "Accommodated for FIPS 140 validation (NIST IR 8547 Final)",
-      "nist_deprecated_after": null,
-      "nist_disallowed_after": null,
-      "cnsa2_status": "transitional",
-      "cnsa2_deadline": "2031-12-31 (pure ML-KEM-1024 for CNSA 2.0)",
-      "recommended_replacement": "Continue hybrid deployment for commercial TLS; move to pure ML-KEM-1024 where CNSA 2.0 applies",
-      "rationale": "Combines classical ECDH with FIPS 203 ML-KEM to mitigate HNDL immediately while maintaining classical assurance. Draft Kyber variants should be updated to finalized FIPS 203 ML-KEM.",
-      "control_groups": [
-        "cryptography",
-        "transport"
-      ],
-      "citations": [
-        "NIST-IR-8547",
-        "NIST-FIPS-203",
-        "NSA-CNSA-2.0"
-      ]
-    },
-    {
-      "rule_id": "PQC-SAFE-MLKEM-1024",
-      "name": "ML-KEM-1024 (FIPS 203)",
-      "family": "ML-KEM",
-      "asset_category": "algorithm",
-      "patterns": [
-        "ml-?kem-?1024",
-        "kyber-?1024"
-      ],
-      "quantum_status": "quantum-safe",
-      "quantum_threat": "none",
-      "priority": "P4",
-      "nist_status": "Approved (FIPS 203, Category 5)",
-      "nist_deprecated_after": null,
-      "nist_disallowed_after": null,
-      "cnsa2_status": "compliant",
-      "cnsa2_deadline": null,
-      "recommended_replacement": "None (ensure finalized FIPS 203 ML-KEM-1024, not pre-standard Kyber)",
-      "rationale": "Standardized post-quantum key encapsulation mechanism meeting both NIST FIPS 203 and NSA CNSA 2.0.",
-      "control_groups": [
-        "cryptography",
-        "key_management"
-      ],
-      "citations": [
-        "NIST-FIPS-203",
-        "NIST-IR-8547",
-        "NSA-CNSA-2.0"
-      ]
-    },
-    {
-      "rule_id": "PQC-SAFE-MLKEM-512-768",
-      "name": "ML-KEM-512 / ML-KEM-768 (FIPS 203)",
-      "family": "ML-KEM",
-      "asset_category": "algorithm",
-      "patterns": [
-        "ml-?kem-?768",
-        "ml-?kem-?512",
-        "^ml-?kem$",
-        "kyber-?768",
-        "kyber-?512"
-      ],
-      "quantum_status": "quantum-safe",
-      "quantum_threat": "none",
-      "priority": "P4",
-      "nist_status": "Approved (FIPS 203; ML-KEM-768 is NIST recommended default)",
+      "quantum_status": "review",
+      "quantum_threat": "unknown",
+      "priority": "P2",
+      "nist_status": "Verify conformance to FIPS 203 (ML-KEM) or FIPS 204 (ML-DSA)",
       "nist_deprecated_after": null,
       "nist_disallowed_after": null,
       "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "Use ML-KEM-1024 if CNSA 2.0 applies",
-      "recommended_replacement": "None for general commercial/NIST use (ML-KEM-1024 required for CNSA 2.0)",
-      "rationale": "ML-KEM-768 is NIST IR 8547's recommended default parameter set for key establishment.",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-KEM-768/1024 (FIPS 203) or ML-DSA-65/87 (FIPS 204); ML-KEM-1024 and ML-DSA-87 for CNSA 2.0",
+      "rationale": "NSA states that only standardized ML-KEM and ML-DSA are in CNSA 2.0. A Kyber or Dilithium implementation that does not adhere to FIPS 203 or FIPS 204 is not compliant.",
       "control_groups": [
         "cryptography",
         "key_management"
       ],
       "citations": [
         "NIST-FIPS-203",
-        "NIST-IR-8547",
-        "NSA-CNSA-2.0"
-      ]
-    },
-    {
-      "rule_id": "PQC-SAFE-MLDSA-87",
-      "name": "ML-DSA-87 (FIPS 204)",
-      "family": "ML-DSA",
-      "asset_category": "algorithm",
-      "patterns": [
-        "ml-?dsa-?87",
-        "dilithium-?5"
-      ],
-      "quantum_status": "quantum-safe",
-      "quantum_threat": "none",
-      "priority": "P4",
-      "nist_status": "Approved (FIPS 204, Category 5)",
-      "nist_deprecated_after": null,
-      "nist_disallowed_after": null,
-      "cnsa2_status": "compliant",
-      "cnsa2_deadline": null,
-      "recommended_replacement": "None (ensure finalized FIPS 204 ML-DSA-87, not pre-standard Dilithium)",
-      "rationale": "Standardized post-quantum digital signature algorithm meeting both NIST FIPS 204 and NSA CNSA 2.0.",
-      "control_groups": [
-        "cryptography",
-        "key_management"
-      ],
-      "citations": [
-        "NIST-FIPS-204",
-        "NIST-IR-8547",
-        "NSA-CNSA-2.0"
-      ]
-    },
-    {
-      "rule_id": "PQC-SAFE-MLDSA-44-65",
-      "name": "ML-DSA-44 / ML-DSA-65 (FIPS 204)",
-      "family": "ML-DSA",
-      "asset_category": "algorithm",
-      "patterns": [
-        "ml-?dsa-?65",
-        "ml-?dsa-?44",
-        "^ml-?dsa$",
-        "dilithium-?3",
-        "dilithium-?2"
-      ],
-      "quantum_status": "quantum-safe",
-      "quantum_threat": "none",
-      "priority": "P4",
-      "nist_status": "Approved (FIPS 204)",
-      "nist_deprecated_after": null,
-      "nist_disallowed_after": null,
-      "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "Use ML-DSA-87 if CNSA 2.0 applies",
-      "recommended_replacement": "None for general NIST use (ML-DSA-87 required for CNSA 2.0)",
-      "rationale": "Approved NIST FIPS 204 post-quantum digital signature parameter set.",
-      "control_groups": [
-        "cryptography",
-        "key_management"
-      ],
-      "citations": [
-        "NIST-FIPS-204",
         "NIST-IR-8547",
         "NSA-CNSA-2.0"
       ]
@@ -567,16 +485,190 @@
       "nist_status": "Approved (FIPS 205)",
       "nist_deprecated_after": null,
       "nist_disallowed_after": null,
-      "cnsa2_status": "not-applicable",
-      "cnsa2_deadline": null,
-      "recommended_replacement": "None (use ML-DSA-87 or LMS/XMSS where CNSA 2.0 applies)",
-      "rationale": "Stateless hash-based post-quantum signature standard published in NIST FIPS 205.",
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "None for general NIST use; for CNSA 2.0 use ML-DSA-87, or LMS/XMSS for firmware and software signing",
+      "rationale": "Stateless hash-based signature standard published in NIST FIPS 205. SLH-DSA is not part of CNSA and is not approved for any use in NSS.",
       "control_groups": [
         "cryptography"
       ],
       "citations": [
         "NIST-FIPS-205",
-        "NIST-IR-8547"
+        "NIST-IR-8547",
+        "NSA-CNSA-2.0"
+      ]
+    },
+    {
+      "rule_id": "PQC-SAFE-MLKEM-1024",
+      "name": "ML-KEM-1024 (FIPS 203)",
+      "family": "ML-KEM",
+      "asset_category": "algorithm",
+      "patterns": [
+        "ml-?kem-?1024"
+      ],
+      "quantum_status": "quantum-safe",
+      "quantum_threat": "none",
+      "priority": "P4",
+      "nist_status": "Approved (FIPS 203, Category 5)",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "compliant",
+      "cnsa2_deadline": null,
+      "recommended_replacement": "None",
+      "rationale": "ML-KEM-1024 (FIPS 203) is the CNSA 2.0 key establishment algorithm for all classification levels.",
+      "control_groups": [
+        "cryptography",
+        "key_management"
+      ],
+      "citations": [
+        "NIST-FIPS-203",
+        "NIST-IR-8547",
+        "NSA-CNSA-2.0"
+      ]
+    },
+    {
+      "rule_id": "PQC-SAFE-MLKEM-512-768",
+      "name": "ML-KEM-512 / ML-KEM-768 (FIPS 203)",
+      "family": "ML-KEM",
+      "asset_category": "algorithm",
+      "patterns": [
+        "ml-?kem-?768",
+        "ml-?kem-?512",
+        "^ml-?kem$"
+      ],
+      "quantum_status": "quantum-safe",
+      "quantum_threat": "none",
+      "priority": "P4",
+      "nist_status": "Approved (FIPS 203; ML-KEM-768 is NIST recommended default)",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "None for general commercial/NIST use (ML-KEM-1024 required for CNSA 2.0)",
+      "rationale": "ML-KEM-768 is NIST IR 8547's recommended default parameter set for key establishment.",
+      "control_groups": [
+        "cryptography",
+        "key_management"
+      ],
+      "citations": [
+        "NIST-FIPS-203",
+        "NIST-IR-8547",
+        "NSA-CNSA-2.0"
+      ]
+    },
+    {
+      "rule_id": "PQC-CNSA-HASHMLDSA",
+      "name": "HashML-DSA (pre-hash ML-DSA)",
+      "family": "ML-DSA",
+      "asset_category": "algorithm",
+      "patterns": [
+        "hash[-_ ]?ml-?dsa"
+      ],
+      "quantum_status": "quantum-safe",
+      "quantum_threat": "none",
+      "priority": "P3",
+      "nist_status": "Pre-hash signature variant specified in FIPS 204",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "For CNSA 2.0, use pure ML-DSA-87",
+      "rationale": "NSA FAQ v2.2 states that HashML-DSA is not currently allowed in CNSA 2.0, because it is not interoperable with ML-DSA and adds no necessary functionality.",
+      "control_groups": [
+        "cryptography",
+        "key_management"
+      ],
+      "citations": [
+        "NIST-FIPS-204",
+        "NIST-IR-8547",
+        "NSA-CNSA-2.0"
+      ]
+    },
+    {
+      "rule_id": "PQC-SAFE-MLDSA-87",
+      "name": "ML-DSA-87 (FIPS 204)",
+      "family": "ML-DSA",
+      "asset_category": "algorithm",
+      "patterns": [
+        "ml-?dsa-?87"
+      ],
+      "quantum_status": "quantum-safe",
+      "quantum_threat": "none",
+      "priority": "P4",
+      "nist_status": "Approved (FIPS 204, Category 5)",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "compliant",
+      "cnsa2_deadline": null,
+      "recommended_replacement": "None",
+      "rationale": "ML-DSA-87 (FIPS 204) is the CNSA 2.0 digital signature algorithm for all classification levels and any signing use case, including firmware and software.",
+      "control_groups": [
+        "cryptography",
+        "key_management"
+      ],
+      "citations": [
+        "NIST-FIPS-204",
+        "NIST-IR-8547",
+        "NSA-CNSA-2.0"
+      ]
+    },
+    {
+      "rule_id": "PQC-SAFE-MLDSA-44-65",
+      "name": "ML-DSA-44 / ML-DSA-65 (FIPS 204)",
+      "family": "ML-DSA",
+      "asset_category": "algorithm",
+      "patterns": [
+        "ml-?dsa-?65",
+        "ml-?dsa-?44",
+        "^ml-?dsa$"
+      ],
+      "quantum_status": "quantum-safe",
+      "quantum_threat": "none",
+      "priority": "P4",
+      "nist_status": "Approved (FIPS 204)",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "None for general NIST use (ML-DSA-87 required for CNSA 2.0)",
+      "rationale": "Approved NIST FIPS 204 post-quantum digital signature parameter set.",
+      "control_groups": [
+        "cryptography",
+        "key_management"
+      ],
+      "citations": [
+        "NIST-FIPS-204",
+        "NIST-IR-8547",
+        "NSA-CNSA-2.0"
+      ]
+    },
+    {
+      "rule_id": "PQC-CNSA-HSS-XMSSMT",
+      "name": "HSS / XMSSMT (multi-tree stateful hash-based signatures)",
+      "family": "Stateful HBS",
+      "asset_category": "algorithm",
+      "patterns": [
+        "\\bhss\\b",
+        "\\bhss[-_/ ]?lms",
+        "xmss[-_ ]?mt\\b"
+      ],
+      "quantum_status": "quantum-safe",
+      "quantum_threat": "none",
+      "priority": "P3",
+      "nist_status": "Approved (SP 800-208; requires strict state management)",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "For CNSA 2.0, use LMS or XMSS for firmware and software signing, or ML-DSA-87",
+      "rationale": "SP 800-208 includes the multi-tree schemes HSS and XMSSMT, but NSA has approved only LMS and XMSS from that publication for NSS.",
+      "control_groups": [
+        "cryptography",
+        "key_management"
+      ],
+      "citations": [
+        "NIST-SP-800-208",
+        "NSA-CNSA-2.0"
       ]
     },
     {
@@ -586,9 +678,10 @@
       "asset_category": "algorithm",
       "patterns": [
         "^lms$",
-        "hss-?lms",
-        "^xmss",
-        "xmssmt"
+        "\\blms[-_ ](?:sha|shake)",
+        "^xmss$",
+        "\\bxmss[-_ ](?:sha|shake)",
+        "^leighton[- ]micali"
       ],
       "quantum_status": "quantum-safe",
       "quantum_threat": "none",
@@ -598,8 +691,8 @@
       "nist_disallowed_after": null,
       "cnsa2_status": "compliant",
       "cnsa2_deadline": null,
-      "recommended_replacement": "None (required/approved for CNSA 2.0 firmware and software signing)",
-      "rationale": "Quantum-resistant stateful hash-based signature schemes approved by NIST SP 800-208 and NSA CNSA 2.0 for code/firmware signing.",
+      "recommended_replacement": "None (approved for CNSA 2.0 firmware and software signing only; LMS with SHA-256/192 is recommended)",
+      "rationale": "Single-tree LMS and XMSS (NIST SP 800-208) are approved by NSA for signing firmware and software and their update processes. All their parameters are approved; LMS with SHA-256/192 is recommended. Prevent one-time state reuse, preferably by signing in hardware such as an HSM.",
       "control_groups": [
         "cryptography",
         "key_management"
@@ -625,9 +718,9 @@
       "nist_deprecated_after": null,
       "nist_disallowed_after": null,
       "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "2030-12-31 (AES-256 required for CNSA 2.0)",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "AES-256-GCM for long-term confidentiality and CNSA 2.0 compliance",
-      "rationale": "AES-128 remains NIST-approved, but Grover's algorithm reduces theoretical brute-force margin; CNSA 2.0 requires AES-256.",
+      "rationale": "AES-128 and AES-192 remain NIST-approved, but CNSA 2.0 requires AES with 256-bit keys for all classification levels.",
       "control_groups": [
         "cryptography"
       ],
@@ -678,7 +771,7 @@
       "nist_deprecated_after": null,
       "nist_disallowed_after": null,
       "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "Use AES-256-GCM if FIPS/CNSA 2.0 applies",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "None for general commercial use; AES-256-GCM for FIPS 140 / CNSA 2.0",
       "rationale": "256-bit symmetric AEAD cipher resilient to Grover's algorithm, though outside FIPS/CNSA 2.0.",
       "control_groups": [
@@ -689,14 +782,13 @@
       ]
     },
     {
-      "rule_id": "PQC-GROVER-SHA256",
-      "name": "SHA-256 / SHA3-256",
-      "family": "SHA-2 / SHA-3",
+      "rule_id": "PQC-CNSA-SHA3-OTHER",
+      "name": "Other SHA-3 hashes",
+      "family": "SHA-3",
       "asset_category": "algorithm",
       "patterns": [
-        "^sha-?256$",
-        "hmac-?sha-?256",
-        "sha3-?256"
+        "sha-?3-?224",
+        "sha-?3-?256"
       ],
       "quantum_status": "grover-weakened",
       "quantum_threat": "grover",
@@ -705,7 +797,34 @@
       "nist_deprecated_after": null,
       "nist_disallowed_after": null,
       "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "Use SHA-384 or SHA-512 if CNSA 2.0 applies",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "SHA-384 or SHA-512 where CNSA 2.0 applies",
+      "rationale": "CNSA 2.0 does not approve SHA-3 as a general-purpose hash. Only SHA3-384 and SHA3-512 have a limited allowance for internal hardware integrity checks.",
+      "control_groups": [
+        "cryptography"
+      ],
+      "citations": [
+        "NIST-IR-8547",
+        "NSA-CNSA-2.0"
+      ]
+    },
+    {
+      "rule_id": "PQC-GROVER-SHA256",
+      "name": "SHA-256 / SHA3-256",
+      "family": "SHA-2 / SHA-3",
+      "asset_category": "algorithm",
+      "patterns": [
+        "^sha-?256$",
+        "hmac-?sha-?256"
+      ],
+      "quantum_status": "grover-weakened",
+      "quantum_threat": "grover",
+      "priority": "P3",
+      "nist_status": "Approved (FIPS 180-4 / FIPS 202)",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "SHA-384 or SHA-512 where CNSA 2.0 or higher collision margin is required",
       "rationale": "SHA-256 remains approved by NIST, while NSA CNSA 2.0 mandates SHA-384 or SHA-512.",
       "control_groups": [
@@ -717,16 +836,68 @@
       ]
     },
     {
+      "rule_id": "PQC-CNSA-SHA3-384-512",
+      "name": "SHA3-384 / SHA3-512",
+      "family": "SHA-3",
+      "asset_category": "algorithm",
+      "patterns": [
+        "sha-?3-?384",
+        "sha-?3-?512"
+      ],
+      "quantum_status": "quantum-safe",
+      "quantum_threat": "none",
+      "priority": "P3",
+      "nist_status": "Approved (FIPS 202)",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "restricted",
+      "cnsa2_deadline": "General-purpose use: 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "Use SHA-384 or SHA-512 for general-purpose hashing under CNSA 2.0; SHA3-384/512 may remain for internal hardware integrity checks",
+      "rationale": "CNSA 2.0 allows SHA3-384 and SHA3-512 only for internal hardware integrity checks (such as secure boot) that do not interoperate outside the vendor's environment, or as internal components of an approved algorithm. They are not approved as general-purpose hashes.",
+      "control_groups": [
+        "cryptography"
+      ],
+      "citations": [
+        "NIST-IR-8547",
+        "NSA-CNSA-2.0"
+      ]
+    },
+    {
+      "rule_id": "PQC-CNSA-SHAKE",
+      "name": "SHAKE128 / SHAKE256",
+      "family": "SHA-3",
+      "asset_category": "algorithm",
+      "patterns": [
+        "shake-?128",
+        "shake-?256",
+        "^shake$"
+      ],
+      "quantum_status": "quantum-safe",
+      "quantum_threat": "none",
+      "priority": "P4",
+      "nist_status": "Approved (FIPS 202)",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "None for general NIST use; use SHA-384 or SHA-512 for CNSA 2.0 general-purpose hashing",
+      "rationale": "SHAKE is not approved in CNSA 2.0 as a general-purpose hash; it may still appear as an internal component of an approved algorithm.",
+      "control_groups": [
+        "cryptography"
+      ],
+      "citations": [
+        "NIST-IR-8547",
+        "NSA-CNSA-2.0"
+      ]
+    },
+    {
       "rule_id": "PQC-SAFE-SHA384-512",
-      "name": "SHA-384 / SHA-512 / SHA3-384 / SHA3-512",
-      "family": "SHA-2 / SHA-3",
+      "name": "SHA-384 / SHA-512",
+      "family": "SHA-2",
       "asset_category": "algorithm",
       "patterns": [
         "sha-?384",
-        "sha-?512",
-        "sha3-?384",
-        "sha3-?512",
-        "shake256"
+        "sha-?512"
       ],
       "quantum_status": "quantum-safe",
       "quantum_threat": "none",
@@ -737,7 +908,7 @@
       "cnsa2_status": "compliant",
       "cnsa2_deadline": null,
       "recommended_replacement": "None",
-      "rationale": "High-security hash functions resilient to quantum collision/preimage attacks and compliant with CNSA 2.0 (SHA-384/512).",
+      "rationale": "SHA-384 and SHA-512 (FIPS 180-4) are the CNSA 2.0 general-purpose hash functions for all classification levels.",
       "control_groups": [
         "cryptography"
       ],
@@ -766,8 +937,8 @@
       "nist_deprecated_after": "Disallowed",
       "nist_disallowed_after": "Disallowed",
       "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "Immediate",
-      "recommended_replacement": "TLS 1.3 with hybrid X25519MLKEM768 or ML-KEM-1024",
+      "cnsa2_deadline": "Replace legacy algorithm now; 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "TLS 1.3 with hybrid X25519MLKEM768 or ML-KEM-1024; for CNSA 2.0 use ML-KEM-1024, ML-DSA-87, AES-256 and SHA-384/512",
       "rationale": "Legacy SSL/TLS versions lack modern AEAD ciphers and cannot negotiate post-quantum key exchange.",
       "control_groups": [
         "transport"
@@ -794,9 +965,9 @@
       "nist_deprecated_after": "2030-01-02",
       "nist_disallowed_after": "2035-12-31",
       "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "2030-12-31 (TLS 1.3 required for CNSA 2.0)",
-      "recommended_replacement": "Upgrade to TLS 1.3 with hybrid ML-KEM key exchange (X25519MLKEM768) and AES-256-GCM",
-      "rationale": "TLS 1.2 relies on classical key exchange and is excluded from CNSA 2.0 and post-quantum TLS profiles.",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "Upgrade to TLS 1.3 with hybrid ML-KEM key exchange (X25519MLKEM768) or ML-KEM-1024; for CNSA 2.0 use ML-KEM-1024, ML-DSA-87, AES-256 and SHA-384/512",
+      "rationale": "TLS 1.2 as deployed here relies on classical key exchange. Under CNSA 2.0, verify that the protocol uses CNSA 2.0 algorithms and any applicable NSA or NIAP profile; the NSA FAQ does not itself specify a TLS version.",
       "control_groups": [
         "transport"
       ],
@@ -822,9 +993,9 @@
       "nist_deprecated_after": null,
       "nist_disallowed_after": null,
       "cnsa2_status": "transitional",
-      "cnsa2_deadline": "Verify TLS_AES_256_GCM_SHA384 + ML-KEM-1024",
-      "recommended_replacement": "Confirm TLS 1.3 negotiates hybrid X25519MLKEM768 or ML-KEM-1024 and PQC certificates",
-      "rationale": "TLS 1.3 is the prerequisite for post-quantum transport security; verify that PQC key exchange groups are actually configured.",
+      "cnsa2_deadline": "Verify negotiated CNSA 2.0 algorithms; 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "Confirm TLS 1.3 negotiates ML-KEM (hybrid X25519MLKEM768 or ML-KEM-1024) and PQC certificates; for CNSA 2.0 require ML-KEM-1024, ML-DSA-87, AES-256 and SHA-384/512",
+      "rationale": "TLS 1.3 is the prerequisite for post-quantum transport security; verify that PQC key exchange groups are actually configured. Supporting TLS 1.3 alone does not establish CNSA 2.0 compliance.",
       "control_groups": [
         "transport"
       ],
@@ -850,8 +1021,8 @@
       "nist_deprecated_after": "2030-12-31",
       "nist_disallowed_after": "2035-12-31",
       "cnsa2_status": "non-compliant",
-      "cnsa2_deadline": "2030-12-31",
-      "recommended_replacement": "Enable mlkem768x25519-sha256 hybrid KEX (OpenSSH 9.9+) and plan PQC host/user key migration",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "Enable mlkem768x25519-sha256 hybrid KEX (OpenSSH 9.9+) for general use, or a CNSA 2.0-compliant key exchange using ML-KEM-1024 for NSS; plan PQC host/user key migration (ML-DSA-87 for CNSA 2.0)",
       "rationale": "Classical SSH key exchange (curve25519-sha256, diffie-hellman-group*) is exposed to HNDL until hybrid PQC KEX is enabled.",
       "control_groups": [
         "transport",
@@ -862,5 +1033,38 @@
         "NSA-CNSA-2.0"
       ]
     }
-  ]
+  ],
+  "cnsa2": {
+    "citation": "NSA-CNSA-2.0",
+    "scope": "U.S. National Security Systems (NSS).",
+    "timeline": [
+      {
+        "date": "2027-01-01",
+        "requirement": "CNSA 2.0 algorithms are required in all new NSS acquisitions; new deployments are expected to be compliant unless otherwise explicitly noted in profiles. Starting in 2027, no new NSS product should have a burned-in root of trust relying on a non-quantum-resistant primitive."
+      },
+      {
+        "date": "2027",
+        "requirement": "NIAP will no longer accept for certification products that have not started their quantum transition; archiving of partially quantum-resistant and quantum-vulnerable product certificates is expected to start in late 2027."
+      },
+      {
+        "date": "2030-12-31",
+        "requirement": "All NSS equipment and services that cannot support CNSA 2.0 must be phased out unless granted an exception; fielded equipment transitions should be completed, and NSA expects encryption to be broadly quantum-resistant by default."
+      },
+      {
+        "date": "2031-12-31",
+        "requirement": "CNSA 2.0 algorithms are mandated for use, unless otherwise noted, to achieve full quantum resistance for NSS."
+      }
+    ],
+    "algorithms": {
+      "ML-KEM-1024": "Key establishment, all classification levels (FIPS 203).",
+      "ML-DSA-87": "Digital signatures in any use case, including firmware and software (FIPS 204). HashML-DSA is not currently allowed.",
+      "AES-256": "Symmetric encryption, all classification levels (FIPS 197).",
+      "SHA-384 / SHA-512": "General-purpose hashing (FIPS 180-4).",
+      "LMS / XMSS": "Firmware and software signing only (SP 800-208); all parameters approved, LMS SHA-256/192 recommended. HSS and XMSSMT are not allowed.",
+      "SHA3-384 / SHA3-512": "Internal hardware integrity checks only, or as an internal component of an approved algorithm. Not approved as a general-purpose hash; SHAKE is likewise not approved for general-purpose hashing."
+    },
+    "hybrids": "NSA does not require hybrids for security. Only a hybrid solution identified by NSA in public guidance is CNSA 2.0 compliant; IKEv2 fortified with ML-KEM-1024 is the example given. For PKI, use a parallel PKI rather than multiple algorithms within a single certificate.",
+    "categories": "The FAQ gives no separate dates per product category; it says specific deadlines depend on equipment type. Firmware and software signing are more urgent and firmware update paths should be quantum-resistant at acquisition.",
+    "note": "Check NSA for the latest version of the FAQ and for product-category exceptions."
+  }
 }

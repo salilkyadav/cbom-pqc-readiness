@@ -26,6 +26,7 @@ CNSA2_WEIGHTS = {
     "compliant": 1.0,
     "transitional": 0.5,
     "not-applicable": 0.75,
+    "restricted": 0.5,
     "non-compliant": 0.0,
 }
 
@@ -227,6 +228,11 @@ def assess_cbom_dict(
         priority_counts=priority_counts,
         findings=findings,
         ruleset_version=rs.version,
+        sources={
+            key: value
+            for key, value in rs.sources.items()
+            if any(key in f.citations for f in findings)
+        },
     )
 
 

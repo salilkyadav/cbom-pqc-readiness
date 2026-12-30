@@ -36,6 +36,7 @@ def format_assessment_csv(report: AssessmentReport) -> str:
             "citations",
             "locations",
             "notes",
+            "sources",
         ]
     )
     for f in report.findings:
@@ -59,6 +60,11 @@ def format_assessment_csv(report: AssessmentReport) -> str:
                 "; ".join(f.citations),
                 "; ".join(f.locations),
                 "; ".join(f.notes),
+                " | ".join(
+                    f"{report.sources[c].get('title', c)} ({report.sources[c].get('url', '')})"
+                    if c in report.sources else c
+                    for c in f.citations
+                ),
             ]
         )
     return buf.getvalue()
@@ -118,6 +124,11 @@ def format_assessment_markdown(report: AssessmentReport) -> str:
         )
 
     lines.append("")
+    if report.sources:
+        lines.extend(["## Sources", ""])
+        for key, src in report.sources.items():
+            lines.append(f"- [{key}] [{src.get('title', key)}]({src.get('url', '')})")
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -129,6 +140,15 @@ def format_assessment_html(report: AssessmentReport) -> str:
         "P3": "#1d4ed8",
         "P4": "#15803d",
     }
+    sources_html = ""
+    if report.sources:
+        items = "".join(
+            f"<li>[{html.escape(key)}] <a href=\"{html.escape(src.get('url', ''), quote=True)}\">"
+            f"{html.escape(src.get('title', key))}</a></li>"
+            for key, src in report.sources.items()
+        )
+        sources_html = f"<h2>Sources</h2>\n  <ul>{items}</ul>"
+
     rows_html: list[str] = []
     for f in report.findings:
         color = badge_colors.get(f.priority, "#374151")
@@ -141,7 +161,9 @@ def format_assessment_html(report: AssessmentReport) -> str:
             f"<td>{html.escape(f.asset_type)}</td>"
             f"<td><code>{html.escape(f.quantum_status)}</code></td>"
             f"<td>{html.escape(f.nist_status)}</td>"
-            f"<td>{html.escape(f.cnsa2_status)}</td>"
+            f"<td>{html.escape(f.cnsa2_status)}"
+            + (f"<br><small>{html.escape(f.cnsa2_deadline)}</small>" if f.cnsa2_deadline else "")
+            + "</td>"
             f"<td>{html.escape(f.recommended_replacement)}{notes}</td>"
             f"<td><small>{html.escape(ctrls)}</small></td>"
             "</tr>"
@@ -187,6 +209,7 @@ def format_assessment_html(report: AssessmentReport) -> str:
       {"".join(rows_html)}
     </tbody>
   </table>
+  {sources_html}
 </body>
 </html>
 """
