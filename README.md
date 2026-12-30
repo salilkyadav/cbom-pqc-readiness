@@ -116,6 +116,7 @@ Override or extend classifications for internal cryptographic standards by copyi
 
 - [**iso27001-42001-crosswalk**](https://github.com/salilkyadav/iso27001-42001-crosswalk) — ISO/IEC 27001:2022 and ISO/IEC 42001:2023 Annex A crosswalk with NIST CSF 2.0 / AI RMF mappings and Statement of Applicability tooling.
 - [**oscal-starter-kit**](https://github.com/salilkyadav/oscal-starter-kit) — End-to-end NIST OSCAL learning kit from Catalog to POA&M with schema-validated examples and templates.
+- [**nist-800-53-mapping-hub**](https://github.com/salilkyadav/nist-800-53-mapping-hub) — Hub-and-spoke control mappings centered on NIST SP 800-53 Rev 5, with official NIST provenance and OSCAL mapping exports.
 
 ---
 
