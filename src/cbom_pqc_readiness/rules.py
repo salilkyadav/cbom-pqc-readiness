@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .models import ControlMapping, CryptoAsset, PqcRule
+from .transitions import refine_rule
 
 
 class RuleSet:
@@ -25,6 +26,7 @@ class RuleSet:
         self.last_verified = last_verified
         self.sources = sources
         self.rules = rules
+        self.by_id = {rule.rule_id: rule for rule in rules}
         self._compiled: list[tuple[PqcRule, list[re.Pattern[str]]]] = [
             (rule, [re.compile(pat, re.IGNORECASE) for pat in rule.patterns])
             for rule in rules
@@ -96,6 +98,7 @@ class RuleSet:
                     cnsa2_application=item.get("cnsa2_application"),
                     min_key_bits=item.get("min_key_bits"),
                     max_key_bits=item.get("max_key_bits"),
+                    nist_transition=item.get("nist_transition"),
                 )
             )
 
@@ -125,6 +128,8 @@ class RuleSet:
             for cand in candidates:
                 for pat in patterns:
                     if pat.search(cand):
+                        if rule.nist_transition:
+                            return refine_rule(rule, asset, self.by_id)
                         return rule
         return None
 

@@ -24,8 +24,8 @@ def test_rsa_key_size_distinction():
     r_normal = rs.match(normal)
     assert r_small is not None and r_small.priority == "P0" and r_small.quantum_status == "broken"
     assert r_normal is not None and r_normal.priority == "P1" and r_normal.quantum_status == "quantum-vulnerable"
-    assert r_normal.nist_deprecated_after == "2030-12-31"
-    assert r_normal.nist_disallowed_after == "2035-12-31"
+    assert r_normal.nist_deprecated_after == "2028-12-31"
+    assert r_normal.nist_disallowed_after == "2032-12-31"
 
 
 def test_pqc_and_cnsa2_rules():

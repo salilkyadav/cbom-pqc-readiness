@@ -5,6 +5,19 @@ All notable changes to `cbom-pqc-readiness` are documented in this file.
 ## [Unreleased]
 
 ### Changed
+- Ruleset version is now **2026.12.4**, aligned with NIST's cryptographic algorithm transitions of 30 December 2026, which supersede the transition timelines in NIST IR 8547 and SP 800-131A.
+- Split elliptic-curve, EdDSA, and Diffie-Hellman rules by curve and group. Smaller curves are deprecated now and disallowed after 2027-12-31; RSA (>= 2048 bits) and larger curves are deprecated after 2028-12-31 and disallowed after 2032-12-31.
+- Assessment findings report the NIST status on the assessment date (UTC), distinguish legacy processing from applying new protection, and mark assets as P0 after their cutoff.
+- Separated SHA-224, SHA-512/224, and SHA3-224 (deprecated now; disallowed after 2030-12-31). Updated SHA-1 and TDEA statuses and added checks for explicitly declared HMAC key sizes.
+- TLS 1.2 and SSH v2 derive cryptographic deadlines from linked algorithms and otherwise require review. TLS 1.2 still reports the federal TLS 1.3 deadline of 2030-01-02.
+- Hybrid and composite signatures are flagged for separate review; hybrid key establishment remains a separate category.
+- Scanner records OpenSSH finite-field Diffie-Hellman key exchanges as such, instead of recording them as ECDH-X25519.
+
+### Added
+- Dated copy and SHA-256 checksum of NIST's `crypto-status.csv`, retrieved 2026-12-31, in `src/cbom_pqc_readiness/data/sources/`.
+- [NIST cryptographic transitions documentation](docs/nist-crypto-transitions.md) and support for the `cbom:nist-use` and `cbom:domain-parameters` component properties.
+
+### Changed
 - `validate` now performs full JSON Schema (draft-07) validation against the official CycloneDX 1.6 and 1.7 schemas, in addition to the existing structural and semantic lint checks. The schemas and their Apache-2.0 license are vendored in `src/cbom_pqc_readiness/data/schemas/`; validation uses a built-in validator, so the package still has no runtime dependencies. Schema violations are reported as `CDX-SCHEMA` errors. As draft-07 allows, `format` is treated as an annotation.
 - LMS and XMSS now report CNSA 2.0 status `restricted (firmware and software signing only)` instead of `compliant`, matching the FAQ Ver. 2.2 table "Algorithms Allowed in Specific Applications". Because `restricted` carries weight 0.5, the CNSA 2.0 score of `samples/cnsa2-ready-cbom.json` is now 90.0.
 - Broadened the SP 800-53 SC-13 summary to cover identifying cryptographic uses and implementing the cryptography required for each, in line with applicable laws, policies, standards and guidelines.

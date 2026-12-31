@@ -8,7 +8,9 @@ from typing import Any
 
 from .models import AssessmentReport, AssetFinding, ControlMapping, CryptoAsset
 from .parser import load_cbom_json, parse_cbom
+from .protocols import protocol_transition
 from .rules import RuleSet
+from .transitions import evaluate
 
 PRIORITY_ORDER = {"P0": 0, "P1": 1, "P2": 2, "P3": 3, "P4": 4}
 
@@ -66,12 +68,13 @@ def _resolve_linked_algorithm(
     asset: CryptoAsset,
     by_ref: dict[str, CryptoAsset],
     ruleset: RuleSet,
+    resolved: list[CryptoAsset] | None = None,
 ) -> tuple[Any, list[str]]:
     """For certificates/keys without a direct match, inspect referenced algorithms/keys."""
     notes: list[str] = []
     visited: set[str] = {asset.bom_ref}
     queue = list(asset.related_refs)
-    matched_rules: list[tuple[int, Any, str]] = []
+    matched_rules: list[tuple[int, str, int, Any, CryptoAsset]] = []
 
     while queue:
         ref = queue.pop(0)
@@ -81,15 +84,24 @@ def _resolve_linked_algorithm(
         target = by_ref[ref]
         rule = ruleset.match(target)
         if rule is not None:
-            matched_rules.append((PRIORITY_ORDER.get(rule.priority, 99), rule, target.name))
+            matched_rules.append((
+                PRIORITY_ORDER.get(rule.priority, 99),
+                rule.nist_disallowed_after or "9999-12-31",
+                len(matched_rules),
+                rule,
+                target,
+            ))
         queue.extend(target.related_refs)
 
     if not matched_rules:
         return None, notes
 
-    # Pick the highest-risk (lowest priority number) linked algorithm.
-    matched_rules.sort(key=lambda item: item[0])
-    _, worst_rule, target_name = matched_rules[0]
+    # Pick the highest-risk (lowest priority number) linked algorithm, then the earliest cutoff.
+    matched_rules.sort(key=lambda item: item[:3])
+    worst_rule, target = matched_rules[0][3:]
+    target_name = target.name
+    if resolved is not None:
+        resolved.append(target)
     notes.append(f"Classification inherited from linked cryptographic asset '{target_name}'.")
     return worst_rule, notes
 
@@ -111,8 +123,9 @@ def assess_cbom_dict(
         notes: list[str] = []
         rule = rs.match(asset)
 
+        resolved: list[CryptoAsset] = []
         if rule is None and asset.related_refs:
-            rule, link_notes = _resolve_linked_algorithm(asset, by_ref, rs)
+            rule, link_notes = _resolve_linked_algorithm(asset, by_ref, rs, resolved)
             notes.extend(link_notes)
 
         # Certificate expiration check
@@ -170,6 +183,36 @@ def assess_cbom_dict(
             status = "broken" if cert_expired and rule.quantum_status != "broken" else rule.quantum_status
             if tls13_status and not cert_expired:
                 status = tls13_status
+            nist_status = rule.nist_status
+            deprecated_after = rule.nist_deprecated_after
+            disallowed_after = rule.nist_disallowed_after
+            if rule.nist_transition:
+                if rule.nist_transition.get("protocol"):
+                    derived = protocol_transition(asset, by_ref, rs, current_time)
+                    nist_status = derived["status"]
+                    deprecated_after = derived["deprecated_after"]
+                    disallowed_after = derived["disallowed_after"]
+                    if rule.rule_id == "PQC-PROTO-TLS-12":
+                        nist_status += "; Federal TLS 1.3 deadline: 2030-01-02"
+                    if derived["details"]:
+                        notes.append(
+                            "Cryptographic deadlines derived from linked algorithms: "
+                            + "; ".join(derived["details"]) + "."
+                        )
+                    if derived["review"] and not cert_expired:
+                        status = "review"
+                    if derived["disallowed"]:
+                        priority = "P0"
+                    if not asset.related_refs:
+                        notes.append("No linked algorithms were provided; review the protocol configuration.")
+                else:
+                    nist_status, transition_priority, transition_notes, _ = evaluate(
+                        rule, [asset, *resolved], current_time
+                    )
+                    notes.extend(transition_notes)
+                    if not cert_expired:
+                        priority = transition_priority
+
             findings.append(
                 AssetFinding(
                     bom_ref=asset.bom_ref,
@@ -180,9 +223,9 @@ def assess_cbom_dict(
                     quantum_status=status,
                     quantum_threat=rule.quantum_threat,
                     priority=priority,
-                    nist_status=rule.nist_status,
-                    nist_deprecated_after=rule.nist_deprecated_after,
-                    nist_disallowed_after=rule.nist_disallowed_after,
+                    nist_status=nist_status,
+                    nist_deprecated_after=deprecated_after,
+                    nist_disallowed_after=disallowed_after,
                     cnsa2_status=rule.cnsa2_status,
                     cnsa2_deadline=rule.cnsa2_deadline,
                     recommended_replacement=replacement,
@@ -225,7 +268,11 @@ def assess_cbom_dict(
                             summary="Confirm cryptographic mechanisms meet applicable standards.",
                         ),
                     ],
-                    citations=["NIST-IR-8547"],
+                    citations=(
+                        ["NIST-CRYPTO-TRANSITIONS"]
+                        if "NIST-CRYPTO-TRANSITIONS" in rs.sources
+                        else ["NIST-IR-8547"]
+                    ),
                     key_bits=asset.key_bits,
                     locations=list(asset.locations),
                     notes=notes,

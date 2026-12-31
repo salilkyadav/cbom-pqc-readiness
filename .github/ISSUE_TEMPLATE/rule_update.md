@@ -10,7 +10,7 @@ Name, OID (if applicable), and parameter sets.
 
 ## Proposed Classification
 - Quantum status (`broken` / `quantum-vulnerable` / `grover-weakened` / `hybrid` / `quantum-safe`):
-- NIST IR 8547 / FIPS status & dates:
+- NIST cryptographic algorithm transitions / FIPS status & dates:
 - NSA CNSA 2.0 status & dates:
 
 ## Primary Source Citation (Required)

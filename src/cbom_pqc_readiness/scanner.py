@@ -500,8 +500,12 @@ def scan_directory(
                         kex_val = km.group(1)
                         if "mlkem768x25519" in kex_val.lower():
                             ensure_algorithm("X25519MLKEM768", "kem", "768", rel_path)
-                        if "diffie-hellman" in kex_val.lower() or "curve25519" in kex_val.lower():
+                        if "curve25519" in kex_val.lower():
                             ensure_algorithm("ECDH-X25519", "key-agree", "256", rel_path)
+                        for kex_name in kex_val.strip().replace(",", " ").split():
+                            kex_name = kex_name.lstrip("+-^")
+                            if kex_name.lower().startswith("diffie-hellman"):
+                                ensure_algorithm(kex_name, "key-agree", None, rel_path)
                 continue
 
             if lower_name in MANIFEST_NAMES:
