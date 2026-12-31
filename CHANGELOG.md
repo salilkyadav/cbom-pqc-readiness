@@ -4,6 +4,8 @@ All notable changes to `cbom-pqc-readiness` are documented in this file.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
 ### Changed
 - Ruleset version is now **2026.12.4**, aligned with NIST's cryptographic algorithm transitions of 30 December 2026, which supersede the transition timelines in NIST IR 8547 and SP 800-131A.
 - Split elliptic-curve, EdDSA, and Diffie-Hellman rules by curve and group. Smaller curves are deprecated now and disallowed after 2027-12-31; RSA (>= 2048 bits) and larger curves are deprecated after 2028-12-31 and disallowed after 2032-12-31.
