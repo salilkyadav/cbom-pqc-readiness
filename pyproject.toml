@@ -58,7 +58,7 @@ Issues = "https://github.com/salilkyadav/cbom-pqc-readiness/issues"
 where = ["src"]
 
 [tool.setuptools.package-data]
-cbom_pqc_readiness = ["data/*.json", "data/schemas/*.txt", "data/schemas/LICENSE", "data/schemas/*/*.json"]
+cbom_pqc_readiness = ["data/*.json", "data/schemas/*.txt", "data/schemas/LICENSE", "data/schemas/*/*.json", "data/sources/*.csv", "data/sources/NOTICE.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

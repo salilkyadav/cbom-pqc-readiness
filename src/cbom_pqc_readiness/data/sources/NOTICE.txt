@@ -1,0 +1,17 @@
+NIST cryptographic algorithm transition data
+============================================
+
+crypto-status-2026-12-31.csv is an unmodified copy of NIST's crypto-status.csv, including its UTF-8 BOM.
+
+Timeline page: https://csrc.nist.gov/projects/crypto-transitions/timelines
+Data source:   https://csrc.nist.gov/csrc/media/Projects/crypto-transitions/data/crypto-status.csv
+NIST page last updated: 2026-12-30
+Catalog version: 0.1.0
+Retrieved:     2026-12-31
+SHA-256:       01880a6b94a11955788d942008b0f152f69a79276e163a4a0eace7ea6c47ff5f
+
+The statuses and dates on the NIST timeline supersede the transition guidelines in
+NIST SP 800-131A and NIST IR 8547. Individual CSV rows may still cite those
+publications, including SP 800-131A Rev. 3, as the underlying references.
+
+Source: National Institute of Standards and Technology, U.S. Department of Commerce.

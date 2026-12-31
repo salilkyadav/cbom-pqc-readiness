@@ -1,12 +1,24 @@
 {
-  "version": "2026.12.3",
-  "last_verified": "2026-12-30",
+  "version": "2026.12.4",
+  "last_verified": "2026-12-31",
   "sources": {
+    "NIST-CRYPTO-TRANSITIONS": {
+      "title": "NIST Cryptographic Algorithm Transitions: Transition Timelines",
+      "published": "2026-12-30",
+      "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
+      "data_url": "https://csrc.nist.gov/csrc/media/Projects/crypto-transitions/data/crypto-status.csv",
+      "data_version": "0.1.0",
+      "retrieved": "2026-12-31",
+      "snapshot": "sources/crypto-status-2026-12-31.csv",
+      "sha256": "01880a6b94a11955788d942008b0f152f69a79276e163a4a0eace7ea6c47ff5f"
+    },
     "NIST-IR-8547": {
-      "title": "NIST IR 8547 (Final): Transition to Post-Quantum Cryptography Standards",
+      "title": "NIST IR 8547 (Final): Transition to Post-Quantum Cryptography Standards (historical; transition timeline superseded 2026-12-30)",
       "published": "2026-10-27",
       "url": "https://csrc.nist.gov/pubs/ir/8547/final",
-      "doi": "https://doi.org/10.6028/NIST.IR.8547"
+      "doi": "https://doi.org/10.6028/NIST.IR.8547",
+      "superseded_by": "NIST-CRYPTO-TRANSITIONS",
+      "note": "Historical transition guidance. The NIST cryptographic algorithm transition statuses and dates published on 2026-12-30 supersede the transition guidelines in SP 800-131A and NIST IR 8547."
     },
     "NIST-FIPS-203": {
       "title": "NIST FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)",
@@ -29,9 +41,11 @@
       "url": "https://csrc.nist.gov/pubs/sp/800/208/final"
     },
     "NIST-SP-800-131A-R2": {
-      "title": "NIST SP 800-131A Rev. 2: Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+      "title": "NIST SP 800-131A Rev. 2: Transitioning the Use of Cryptographic Algorithms and Key Lengths (historical; transition timeline superseded 2026-12-30)",
       "published": "2019-03",
-      "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final"
+      "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+      "superseded_by": "NIST-CRYPTO-TRANSITIONS",
+      "note": "Historical transition guidance. The NIST cryptographic algorithm transition statuses and dates published on 2026-12-30 supersede the transition guidelines in SP 800-131A and NIST IR 8547."
     },
     "NSA-CNSA-2.0": {
       "title": "NSA \"The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ\", Ver. 2.2, October 2026, U/OO/6072712-26 | PP-26-3194",
@@ -139,21 +153,26 @@
       "quantum_status": "broken",
       "quantum_threat": "classical",
       "priority": "P0",
-      "nist_status": "Deprecated (disallowed in FIPS modules after 2030)",
+      "nist_status": "Disallowed for signing; deprecated for other protection and disallowed after 2030-12-31",
       "nist_deprecated_after": null,
       "nist_disallowed_after": "2030-12-31",
       "cnsa2_status": "non-compliant",
       "cnsa2_deadline": "Replace legacy algorithm now; 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "SHA-256 or SHA-384/SHA-512 (SHA-384/512 for CNSA 2.0)",
-      "rationale": "SHA-1 has practical collision attacks (<80-bit collision strength) and is deprecated for all remaining uses under NIST IR 8547 (Final).",
+      "rationale": "SHA-1 has practical collision attacks (<80-bit collision strength). Under NIST's 2026-12-30 transitions, SHA-1 is disallowed for generating signatures. For other protection, including HMAC generation, it is deprecated and disallowed after 2030-12-31; processing previously protected information remains legacy use after that date.",
       "control_groups": [
         "cryptography"
       ],
       "citations": [
-        "NIST-IR-8547",
-        "NIST-SP-800-131A-R2",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0"
-      ]
+      ],
+      "nist_transition": {
+        "initial": "Deprecated",
+        "use": "sha1",
+        "legacy_initial": "Acceptable",
+        "verify_legacy": true
+      }
     },
     {
       "rule_id": "PQC-BRK-DES-RC4",
@@ -174,21 +193,25 @@
       "quantum_status": "broken",
       "quantum_threat": "classical",
       "priority": "P0",
-      "nist_status": "Disallowed (112-bit symmetric disallowed after 2030)",
+      "nist_status": "Disallowed",
       "nist_deprecated_after": null,
-      "nist_disallowed_after": "2030-12-31",
+      "nist_disallowed_after": null,
       "cnsa2_status": "non-compliant",
       "cnsa2_deadline": "Replace legacy algorithm now; 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "AES-256-GCM (FIPS 197 / SP 800-38D)",
-      "rationale": "DES and RC4 are classically broken; 3DES (TDEA) is limited to 112-bit security and Sweet32 block-size weaknesses.",
+      "rationale": "DES and RC4 are classically broken. TDEA (3DES) is disallowed for encryption under NIST's 2026-12-30 transitions; decryption of previously protected data remains legacy use, and that data should be re-protected.",
       "control_groups": [
         "cryptography"
       ],
       "citations": [
-        "NIST-IR-8547",
-        "NIST-SP-800-131A-R2",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0"
-      ]
+      ],
+      "nist_transition": {
+        "initial": "Disallowed",
+        "use": "legacy-symmetric",
+        "legacy_initial": "Legacy use"
+      }
     },
     {
       "rule_id": "PQC-BRK-RSA-SMALL",
@@ -213,15 +236,19 @@
       "cnsa2_status": "non-compliant",
       "cnsa2_deadline": "Replace legacy algorithm now; 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "ML-KEM-768/1024 (FIPS 203) for key establishment; ML-DSA-65/87 (FIPS 204) for signatures",
-      "rationale": "RSA keys shorter than 2048 bits are classically weak and disallowed under NIST SP 800-131A Rev. 2, in addition to being broken by Shor's algorithm.",
+      "rationale": "RSA keys shorter than 2048 bits are classically weak and disallowed for applying new protection under the NIST cryptographic algorithm transitions of 2026-12-30, in addition to being broken by Shor's algorithm. Verification of existing signatures and recomputation of previously established keys are limited to the legacy-use conditions in NIST's table.",
       "control_groups": [
         "cryptography",
         "key_management"
       ],
       "citations": [
-        "NIST-SP-800-131A-R2",
-        "NIST-IR-8547"
-      ]
+        "NIST-CRYPTO-TRANSITIONS"
+      ],
+      "nist_transition": {
+        "initial": "Disallowed",
+        "use": "public-key",
+        "legacy_initial": "Legacy use"
+      }
     },
     {
       "rule_id": "PQC-BRK-DSA",
@@ -244,15 +271,20 @@
       "cnsa2_status": "non-compliant",
       "cnsa2_deadline": "Replace legacy algorithm now; 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "ML-DSA-65/87 (FIPS 204) or SLH-DSA (FIPS 205)",
-      "rationale": "DSA was removed for new signature generation in FIPS 186-5 and is vulnerable to Shor's algorithm.",
+      "rationale": "DSA was removed for new signature generation in FIPS 186-5 and is vulnerable to Shor's algorithm. NIST's 2026-12-30 transitions disallow DSA signing; verification of signatures generated while DSA was acceptable or deprecated remains legacy use.",
       "control_groups": [
         "cryptography",
         "key_management"
       ],
       "citations": [
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NIST-FIPS-204"
-      ]
+      ],
+      "nist_transition": {
+        "initial": "Disallowed",
+        "use": "signature",
+        "legacy_initial": "Legacy use"
+      }
     },
     {
       "rule_id": "PQC-HYB-KEM",
@@ -276,22 +308,58 @@
       "quantum_status": "hybrid",
       "quantum_threat": "none",
       "priority": "P3",
-      "nist_status": "Accommodated for FIPS 140 validation (NIST IR 8547 Final)",
+      "nist_status": "Allowed for hybrid key establishment if another input is an approved key-establishment scheme",
       "nist_deprecated_after": null,
       "nist_disallowed_after": null,
       "cnsa2_status": "non-compliant",
       "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "Use ML-KEM-768 or a hybrid for general NIST use if desired; for CNSA 2.0 use ML-KEM-1024 or a hybrid that NSA has specifically identified as compliant",
-      "rationale": "Combines classical ECDH with FIPS 203 ML-KEM. NSA does not require hybrids; only a hybrid identified in NSA public guidance is CNSA 2.0 compliant (for example, the NSA IKEv2 profile fortified with ML-KEM-1024). A hybrid using ML-KEM-768 is not that solution. Draft Kyber variants should be updated to finalized FIPS 203 ML-KEM.",
+      "rationale": "NIST's cryptographic algorithm transitions of 2026-12-30 allow a classical key-establishment scheme to remain one input to an approved composite (hybrid) key-establishment technique, such as one combined with ML-KEM, as long as another input comes from an approved key-establishment scheme. This does not extend the standalone use of the classical algorithm. NSA does not require hybrids; only a hybrid identified in NSA public guidance is CNSA 2.0 compliant (for example, the NSA IKEv2 profile fortified with ML-KEM-1024). A hybrid using ML-KEM-768 is not that solution. Draft Kyber variants should be updated to finalized FIPS 203 ML-KEM.",
       "control_groups": [
         "cryptography",
         "transport"
       ],
       "citations": [
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NIST-FIPS-203",
         "NSA-CNSA-2.0"
-      ]
+      ],
+      "nist_transition": {
+        "select": "hybrid",
+        "variants": {
+          "signature": "PQC-REVIEW-HYBRID-SIGNATURE"
+        }
+      }
+    },
+    {
+      "rule_id": "PQC-REVIEW-HYBRID-SIGNATURE",
+      "name": "Hybrid / composite post-quantum signature",
+      "family": "Hybrid signature",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "review",
+      "quantum_threat": "none",
+      "priority": "P2",
+      "nist_status": "Manual review required",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-DSA-65/87 (FIPS 204) or SLH-DSA (FIPS 205), or verify every component of the dual signature",
+      "rationale": "Review hybrid and composite signatures separately from hybrid key establishment. NIST allows a classical signature algorithm to remain one component of a dual signature only if at least one other component algorithm is approved for signature generation.",
+      "control_groups": [
+        "cryptography",
+        "transport"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-203",
+        "NSA-CNSA-2.0"
+      ],
+      "nist_transition": {
+        "review": true,
+        "use": "signature"
+      }
     },
     {
       "rule_id": "PQC-VULN-RSA",
@@ -318,28 +386,70 @@
       "quantum_status": "quantum-vulnerable",
       "quantum_threat": "shor",
       "priority": "P1",
-      "nist_status": "Deprecated after 2030; disallowed after 2035",
-      "nist_deprecated_after": "2030-12-31",
-      "nist_disallowed_after": "2035-12-31",
+      "nist_status": "Acceptable; deprecated after 2028-12-31; disallowed after 2032-12-31",
+      "nist_deprecated_after": "2028-12-31",
+      "nist_disallowed_after": "2032-12-31",
       "cnsa2_status": "non-compliant",
       "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "ML-KEM-768 (NIST default) / ML-KEM-1024 (CNSA 2.0) for key transport; ML-DSA-65/87 (FIPS 204) for signatures",
-      "rationale": "RSA at every key size is vulnerable to Shor's algorithm. NIST IR 8547 (Final, Oct 2026) deprecates all RSA key sizes after 2030 and disallows them after 2035.",
+      "rationale": "RSA at every key size is vulnerable to Shor's algorithm. Under the NIST cryptographic algorithm transitions of 2026-12-30, it is acceptable; deprecated after 2028-12-31; disallowed after 2032-12-31. Verifying existing signatures remains legacy use after the cutoff, only for signatures generated while the algorithm and parameters were acceptable or deprecated. Recomputing previously established keys remains legacy use after the cutoff, subject to NIST conditions; use of recomputed keying material may be risky.",
       "control_groups": [
         "cryptography",
         "key_management"
       ],
       "citations": [
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NIST-FIPS-203",
         "NIST-FIPS-204",
         "NSA-CNSA-2.0",
         "OMB-M-26-15"
-      ]
+      ],
+      "nist_transition": {
+        "initial": "Acceptable",
+        "use": "public-key",
+        "legacy_initial": "Acceptable",
+        "select": "rsa",
+        "variants": {
+          "rsaes": "PQC-BRK-RSA-PKCS1-TRANSPORT"
+        }
+      }
+    },
+    {
+      "rule_id": "PQC-BRK-RSA-PKCS1-TRANSPORT",
+      "name": "RSAES-PKCS1-v1_5 key transport",
+      "family": "RSA",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "broken",
+      "quantum_threat": "shor",
+      "priority": "P0",
+      "nist_status": "Disallowed",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-KEM-768 (NIST default) / ML-KEM-1024 (CNSA 2.0) for key transport; ML-DSA-65/87 (FIPS 204) for signatures",
+      "rationale": "RSAES-PKCS1-v1_5 key transport does not conform to SP 800-56B. Under the NIST cryptographic algorithm transitions of 2026-12-30, applying new protection is disallowed. Recomputing previously established keys remains legacy use after the cutoff, subject to NIST conditions; use of recomputed keying material may be risky.",
+      "control_groups": [
+        "cryptography",
+        "key_management"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-203",
+        "NIST-FIPS-204",
+        "NSA-CNSA-2.0",
+        "OMB-M-26-15"
+      ],
+      "nist_transition": {
+        "initial": "Disallowed",
+        "use": "key",
+        "legacy_initial": "Legacy use"
+      }
     },
     {
       "rule_id": "PQC-VULN-ECDSA",
-      "name": "ECDSA (P-224 / P-256 / P-384 / P-521 / secp256k1)",
+      "name": "ECDSA (P-384 / P-521)",
       "family": "ECDSA",
       "asset_category": "algorithm",
       "patterns": [
@@ -353,32 +463,179 @@
         "p-?256",
         "p-?384",
         "p-?521",
-        "ec-?dsa"
+        "ec-?dsa",
+        "(?<![a-z0-9])(?:nist)?p-?(?:192|224)(?![0-9])",
+        "secp192r1",
+        "secp224r1",
+        "prime192v1",
+        "(?<![a-z0-9])[kb]-?(?:163|233|283|409|571)(?![0-9])",
+        "sect(?:163|233|283|409|571)[kr][12]"
       ],
       "quantum_status": "quantum-vulnerable",
       "quantum_threat": "shor",
       "priority": "P1",
-      "nist_status": "Deprecated after 2030; disallowed after 2035",
-      "nist_deprecated_after": "2030-12-31",
-      "nist_disallowed_after": "2035-12-31",
+      "nist_status": "Acceptable; deprecated after 2028-12-31; disallowed after 2032-12-31",
+      "nist_deprecated_after": "2028-12-31",
+      "nist_disallowed_after": "2032-12-31",
       "cnsa2_status": "non-compliant",
       "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "ML-DSA-65 (NIST) or ML-DSA-87 (CNSA 2.0, FIPS 204); SLH-DSA (FIPS 205) for stateless hash-based signatures",
-      "rationale": "Elliptic-curve discrete logarithm signatures are broken by Shor's algorithm. NIST IR 8547 (Final) deprecates all ECDSA sizes after 2030 and disallows them after 2035.",
+      "rationale": "Elliptic-curve discrete logarithm signatures are broken by Shor's algorithm. Under the NIST cryptographic algorithm transitions of 2026-12-30, it is acceptable; deprecated after 2028-12-31; disallowed after 2032-12-31. Verifying existing signatures remains legacy use after the cutoff, only for signatures generated while the algorithm and parameters were acceptable or deprecated.",
       "control_groups": [
         "cryptography",
         "key_management"
       ],
       "citations": [
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NIST-FIPS-204",
         "NSA-CNSA-2.0",
         "OMB-M-26-15"
-      ]
+      ],
+      "nist_transition": {
+        "initial": "Acceptable",
+        "use": "signature",
+        "legacy_initial": "Acceptable",
+        "select": "ecdsa",
+        "variants": {
+          "large": "PQC-VULN-ECDSA",
+          "small": "PQC-VULN-ECDSA-SMALL",
+          "binary": "PQC-VULN-ECDSA-BINARY",
+          "weak": "PQC-BRK-ECDSA-SMALL",
+          "review": "PQC-REVIEW-ECDSA",
+          "key_redirect": "PQC-VULN-ECDH-DH"
+        }
+      }
+    },
+    {
+      "rule_id": "PQC-VULN-ECDSA-SMALL",
+      "name": "ECDSA (P-224 / P-256 / K-233 / K-283 / B-233 / B-283)",
+      "family": "ECDSA",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "quantum-vulnerable",
+      "quantum_threat": "shor",
+      "priority": "P1",
+      "nist_status": "Deprecated; disallowed after 2027-12-31",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": "2027-12-31",
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-DSA-65 (NIST) or ML-DSA-87 (CNSA 2.0, FIPS 204); SLH-DSA (FIPS 205) for stateless hash-based signatures",
+      "rationale": "Elliptic-curve discrete logarithm signatures are broken by Shor's algorithm. Under the NIST cryptographic algorithm transitions of 2026-12-30, it is deprecated; disallowed after 2027-12-31. Verifying existing signatures remains legacy use after the cutoff, only for signatures generated while the algorithm and parameters were acceptable or deprecated.",
+      "control_groups": [
+        "cryptography",
+        "key_management"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-204",
+        "NSA-CNSA-2.0",
+        "OMB-M-26-15"
+      ],
+      "nist_transition": {
+        "initial": "Deprecated",
+        "use": "signature",
+        "legacy_initial": "Deprecated"
+      }
+    },
+    {
+      "rule_id": "PQC-VULN-ECDSA-BINARY",
+      "name": "ECDSA (K-409 / K-571 / B-409 / B-571)",
+      "family": "ECDSA",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "quantum-vulnerable",
+      "quantum_threat": "shor",
+      "priority": "P1",
+      "nist_status": "Deprecated; disallowed after 2032-12-31",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": "2032-12-31",
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-DSA-65 (NIST) or ML-DSA-87 (CNSA 2.0, FIPS 204); SLH-DSA (FIPS 205) for stateless hash-based signatures",
+      "rationale": "Elliptic-curve discrete logarithm signatures are broken by Shor's algorithm. Under the NIST cryptographic algorithm transitions of 2026-12-30, it is deprecated; disallowed after 2032-12-31. Verifying existing signatures remains legacy use after the cutoff, only for signatures generated while the algorithm and parameters were acceptable or deprecated.",
+      "control_groups": [
+        "cryptography",
+        "key_management"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-204",
+        "NSA-CNSA-2.0",
+        "OMB-M-26-15"
+      ],
+      "nist_transition": {
+        "initial": "Deprecated",
+        "use": "signature",
+        "legacy_initial": "Deprecated"
+      }
+    },
+    {
+      "rule_id": "PQC-BRK-ECDSA-SMALL",
+      "name": "ECDSA (P-192 / K-163 / B-163)",
+      "family": "ECDSA",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "broken",
+      "quantum_threat": "shor",
+      "priority": "P0",
+      "nist_status": "Disallowed",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-DSA-65 (NIST) or ML-DSA-87 (CNSA 2.0, FIPS 204); SLH-DSA (FIPS 205) for stateless hash-based signatures",
+      "rationale": "Elliptic-curve discrete logarithm signatures are broken by Shor's algorithm. Under the NIST cryptographic algorithm transitions of 2026-12-30, applying new protection is disallowed. Verifying existing signatures remains legacy use after the cutoff, only for signatures generated while the algorithm and parameters were acceptable or deprecated.",
+      "control_groups": [
+        "cryptography",
+        "key_management"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-204",
+        "NSA-CNSA-2.0",
+        "OMB-M-26-15"
+      ],
+      "nist_transition": {
+        "initial": "Disallowed",
+        "use": "signature",
+        "legacy_initial": "Legacy use"
+      }
+    },
+    {
+      "rule_id": "PQC-REVIEW-ECDSA",
+      "name": "ECDSA (unspecified, conflicting, or unrecognized curve)",
+      "family": "ECDSA",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "review",
+      "quantum_threat": "shor",
+      "priority": "P2",
+      "nist_status": "Manual review required",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-DSA-65 (NIST) or ML-DSA-87 (CNSA 2.0, FIPS 204); SLH-DSA (FIPS 205) for stateless hash-based signatures",
+      "rationale": "The ECDSA curve is missing, conflicting, or not named in NIST's curve list (for example, secp256k1). Specify the curve and verify conformance. NIST deprecates smaller elliptic curves now and disallows them after 2027-12-31; P-384 and P-521 are deprecated after 2028-12-31 and disallowed after 2032-12-31.",
+      "control_groups": [
+        "cryptography",
+        "key_management"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-204",
+        "NSA-CNSA-2.0",
+        "OMB-M-26-15"
+      ],
+      "nist_transition": {
+        "review": true,
+        "use": "signature"
+      }
     },
     {
       "rule_id": "PQC-VULN-EDDSA",
-      "name": "EdDSA (Ed25519 / Ed448)",
+      "name": "EdDSA (Ed448)",
       "family": "EdDSA",
       "asset_category": "algorithm",
       "patterns": [
@@ -389,26 +646,98 @@
       "quantum_status": "quantum-vulnerable",
       "quantum_threat": "shor",
       "priority": "P1",
-      "nist_status": "Deprecated after 2030; disallowed after 2035",
-      "nist_deprecated_after": "2030-12-31",
-      "nist_disallowed_after": "2035-12-31",
+      "nist_status": "Acceptable; deprecated after 2028-12-31; disallowed after 2032-12-31",
+      "nist_deprecated_after": "2028-12-31",
+      "nist_disallowed_after": "2032-12-31",
       "cnsa2_status": "non-compliant",
       "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "ML-DSA-65/87 (FIPS 204) or SLH-DSA (FIPS 205)",
-      "rationale": "Ed25519 and Ed448 rely on elliptic-curve discrete logarithms and are vulnerable to Shor's algorithm. NIST IR 8547 (Final) deprecates EdDSA after 2030 and disallows it after 2035.",
+      "rationale": "Edwards-curve signatures are vulnerable to Shor's algorithm. Under the NIST cryptographic algorithm transitions of 2026-12-30, it is acceptable; deprecated after 2028-12-31; disallowed after 2032-12-31. Verifying existing signatures remains legacy use after the cutoff, only for signatures generated while the algorithm and parameters were acceptable or deprecated.",
       "control_groups": [
         "cryptography",
         "key_management"
       ],
       "citations": [
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NIST-FIPS-204",
         "NSA-CNSA-2.0"
-      ]
+      ],
+      "nist_transition": {
+        "initial": "Acceptable",
+        "use": "signature",
+        "legacy_initial": "Acceptable",
+        "select": "eddsa",
+        "variants": {
+          "large": "PQC-VULN-EDDSA",
+          "small": "PQC-VULN-EDDSA-SMALL",
+          "review": "PQC-REVIEW-EDDSA"
+        }
+      }
+    },
+    {
+      "rule_id": "PQC-VULN-EDDSA-SMALL",
+      "name": "EdDSA (Ed25519)",
+      "family": "EdDSA",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "quantum-vulnerable",
+      "quantum_threat": "shor",
+      "priority": "P1",
+      "nist_status": "Deprecated; disallowed after 2027-12-31",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": "2027-12-31",
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-DSA-65/87 (FIPS 204) or SLH-DSA (FIPS 205)",
+      "rationale": "Edwards-curve signatures are vulnerable to Shor's algorithm. Under the NIST cryptographic algorithm transitions of 2026-12-30, it is deprecated; disallowed after 2027-12-31. Verifying existing signatures remains legacy use after the cutoff, only for signatures generated while the algorithm and parameters were acceptable or deprecated.",
+      "control_groups": [
+        "cryptography",
+        "key_management"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-204",
+        "NSA-CNSA-2.0"
+      ],
+      "nist_transition": {
+        "initial": "Deprecated",
+        "use": "signature",
+        "legacy_initial": "Deprecated"
+      }
+    },
+    {
+      "rule_id": "PQC-REVIEW-EDDSA",
+      "name": "EdDSA (unspecified, conflicting, or unrecognized curve)",
+      "family": "EdDSA",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "review",
+      "quantum_threat": "shor",
+      "priority": "P2",
+      "nist_status": "Manual review required",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-DSA-65/87 (FIPS 204) or SLH-DSA (FIPS 205)",
+      "rationale": "Specify Ed25519 or Ed448. Ed25519 is deprecated now and disallowed after 2027-12-31; Ed448 is deprecated after 2028-12-31 and disallowed after 2032-12-31.",
+      "control_groups": [
+        "cryptography",
+        "key_management"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-204",
+        "NSA-CNSA-2.0"
+      ],
+      "nist_transition": {
+        "review": true,
+        "use": "signature"
+      }
     },
     {
       "rule_id": "PQC-VULN-ECDH-DH",
-      "name": "ECDH / X25519 / X448 / Diffie-Hellman (DH)",
+      "name": "ECDH / ECMQV (P-384 / P-521)",
       "family": "DH / ECDH",
       "asset_category": "algorithm",
       "patterns": [
@@ -425,29 +754,348 @@
         "ecmqv",
         "curve25519",
         "dh-group\\d+",
-        "ecdh-sha2-"
+        "ecdh-sha2-",
+        "x448",
+        "curve448",
+        "ffdhe(?:2048|3072|4096|6144|8192)",
+        "modp[-_ ]?(?:768|1024|1536|2048|3072|4096|6144|8192)",
+        "dh-?(?:768|1024|1536)"
       ],
       "quantum_status": "quantum-vulnerable",
       "quantum_threat": "shor",
       "priority": "P1",
-      "nist_status": "Deprecated after 2030; disallowed after 2035 (HNDL priority)",
-      "nist_deprecated_after": "2030-12-31",
-      "nist_disallowed_after": "2035-12-31",
+      "nist_status": "Acceptable; deprecated after 2028-12-31; disallowed after 2032-12-31 (HNDL priority)",
+      "nist_deprecated_after": "2028-12-31",
+      "nist_disallowed_after": "2032-12-31",
       "cnsa2_status": "non-compliant",
       "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "ML-KEM-768 (NIST default) or X25519MLKEM768 hybrid; ML-KEM-1024 for CNSA 2.0",
-      "rationale": "Classical key exchange is exposed to Harvest-Now, Decrypt-Later (HNDL) attacks today. Prioritize migrating key establishment first.",
+      "rationale": "Classical key exchange is vulnerable to Shor's algorithm and exposed to Harvest-Now, Decrypt-Later (HNDL) attacks today. Prioritize migrating key establishment first. Under the NIST cryptographic algorithm transitions of 2026-12-30, it is acceptable; deprecated after 2028-12-31; disallowed after 2032-12-31. Recomputing previously established keys remains legacy use after the cutoff, subject to NIST conditions; use of recomputed keying material may be risky.",
       "control_groups": [
         "cryptography",
         "key_management",
         "transport"
       ],
       "citations": [
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NIST-FIPS-203",
         "NSA-CNSA-2.0",
         "OMB-M-26-15"
-      ]
+      ],
+      "nist_transition": {
+        "initial": "Acceptable",
+        "use": "key",
+        "legacy_initial": "Acceptable",
+        "select": "key",
+        "variants": {
+          "ec_large": "PQC-VULN-ECDH-DH",
+          "ec_small": "PQC-VULN-ECDH-SMALL",
+          "ec_binary": "PQC-VULN-ECDH-BINARY",
+          "ec_weak": "PQC-BRK-ECDH-SMALL",
+          "x_small": "PQC-VULN-X25519",
+          "x_large": "PQC-VULN-X448",
+          "ff_safe": "PQC-VULN-DH-SAFEPRIME",
+          "ff_fips": "PQC-BRK-DH-FIPS186",
+          "ff_weak": "PQC-BRK-DH-SMALL",
+          "review": "PQC-REVIEW-KEY-AGREEMENT"
+        }
+      }
+    },
+    {
+      "rule_id": "PQC-VULN-ECDH-SMALL",
+      "name": "ECDH / ECMQV (curves under 384 bits with at least 112-bit security)",
+      "family": "DH / ECDH",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "quantum-vulnerable",
+      "quantum_threat": "shor",
+      "priority": "P1",
+      "nist_status": "Deprecated; disallowed after 2027-12-31",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": "2027-12-31",
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-KEM-768 (NIST default) or X25519MLKEM768 hybrid; ML-KEM-1024 for CNSA 2.0",
+      "rationale": "Classical key exchange is vulnerable to Shor's algorithm and exposed to Harvest-Now, Decrypt-Later (HNDL) attacks today. Prioritize migrating key establishment first. Under the NIST cryptographic algorithm transitions of 2026-12-30, it is deprecated; disallowed after 2027-12-31. Recomputing previously established keys remains legacy use after the cutoff, subject to NIST conditions; use of recomputed keying material may be risky.",
+      "control_groups": [
+        "cryptography",
+        "key_management",
+        "transport"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-203",
+        "NSA-CNSA-2.0",
+        "OMB-M-26-15"
+      ],
+      "nist_transition": {
+        "initial": "Deprecated",
+        "use": "key",
+        "legacy_initial": "Deprecated"
+      }
+    },
+    {
+      "rule_id": "PQC-VULN-ECDH-BINARY",
+      "name": "ECDH / ECMQV (K-409 / K-571 / B-409 / B-571)",
+      "family": "DH / ECDH",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "quantum-vulnerable",
+      "quantum_threat": "shor",
+      "priority": "P1",
+      "nist_status": "Deprecated; disallowed after 2032-12-31",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": "2032-12-31",
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-KEM-768 (NIST default) or X25519MLKEM768 hybrid; ML-KEM-1024 for CNSA 2.0",
+      "rationale": "Classical key exchange is vulnerable to Shor's algorithm and exposed to Harvest-Now, Decrypt-Later (HNDL) attacks today. Prioritize migrating key establishment first. Under the NIST cryptographic algorithm transitions of 2026-12-30, it is deprecated; disallowed after 2032-12-31. Recomputing previously established keys remains legacy use after the cutoff, subject to NIST conditions; use of recomputed keying material may be risky.",
+      "control_groups": [
+        "cryptography",
+        "key_management",
+        "transport"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-203",
+        "NSA-CNSA-2.0",
+        "OMB-M-26-15"
+      ],
+      "nist_transition": {
+        "initial": "Deprecated",
+        "use": "key",
+        "legacy_initial": "Deprecated"
+      }
+    },
+    {
+      "rule_id": "PQC-BRK-ECDH-SMALL",
+      "name": "ECDH / ECMQV (P-192 / K-163 / B-163)",
+      "family": "DH / ECDH",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "broken",
+      "quantum_threat": "shor",
+      "priority": "P0",
+      "nist_status": "Disallowed",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-KEM-768 (NIST default) or X25519MLKEM768 hybrid; ML-KEM-1024 for CNSA 2.0",
+      "rationale": "Classical key exchange is vulnerable to Shor's algorithm and exposed to Harvest-Now, Decrypt-Later (HNDL) attacks today. Prioritize migrating key establishment first. Under the NIST cryptographic algorithm transitions of 2026-12-30, applying new protection is disallowed. Recomputing previously established keys remains legacy use after the cutoff, subject to NIST conditions; use of recomputed keying material may be risky.",
+      "control_groups": [
+        "cryptography",
+        "key_management",
+        "transport"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-203",
+        "NSA-CNSA-2.0",
+        "OMB-M-26-15"
+      ],
+      "nist_transition": {
+        "initial": "Disallowed",
+        "use": "key",
+        "legacy_initial": "Legacy use"
+      }
+    },
+    {
+      "rule_id": "PQC-VULN-X25519",
+      "name": "X25519 / Curve25519",
+      "family": "ECDH",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "quantum-vulnerable",
+      "quantum_threat": "shor",
+      "priority": "P1",
+      "nist_status": "Deprecated; disallowed after 2027-12-31",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": "2027-12-31",
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-KEM-768 (NIST default) or X25519MLKEM768 hybrid; ML-KEM-1024 for CNSA 2.0",
+      "rationale": "Classical key exchange is vulnerable to Shor's algorithm and exposed to Harvest-Now, Decrypt-Later (HNDL) attacks today. Prioritize migrating key establishment first. Under the NIST cryptographic algorithm transitions of 2026-12-30, it is deprecated; disallowed after 2027-12-31. Recomputing previously established keys remains legacy use after the cutoff, subject to NIST conditions; use of recomputed keying material may be risky. NIST's downloadable table does not list X25519 separately; this standalone use follows NIST's general schedule for elliptic curves smaller than 384 bits. Hybrid key establishment is assessed separately.",
+      "control_groups": [
+        "cryptography",
+        "key_management",
+        "transport"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-203",
+        "NSA-CNSA-2.0",
+        "OMB-M-26-15"
+      ],
+      "nist_transition": {
+        "initial": "Deprecated",
+        "use": "key",
+        "legacy_initial": "Deprecated"
+      }
+    },
+    {
+      "rule_id": "PQC-VULN-X448",
+      "name": "X448 / Curve448",
+      "family": "ECDH",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "quantum-vulnerable",
+      "quantum_threat": "shor",
+      "priority": "P1",
+      "nist_status": "Acceptable; deprecated after 2028-12-31; disallowed after 2032-12-31",
+      "nist_deprecated_after": "2028-12-31",
+      "nist_disallowed_after": "2032-12-31",
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-KEM-768 (NIST default) or X25519MLKEM768 hybrid; ML-KEM-1024 for CNSA 2.0",
+      "rationale": "Classical key exchange is vulnerable to Shor's algorithm and exposed to Harvest-Now, Decrypt-Later (HNDL) attacks today. Prioritize migrating key establishment first. Under the NIST cryptographic algorithm transitions of 2026-12-30, it is acceptable; deprecated after 2028-12-31; disallowed after 2032-12-31. Recomputing previously established keys remains legacy use after the cutoff, subject to NIST conditions; use of recomputed keying material may be risky. NIST's downloadable table does not list X448 separately; this standalone use follows NIST's general schedule for larger elliptic curves.",
+      "control_groups": [
+        "cryptography",
+        "key_management",
+        "transport"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-203",
+        "NSA-CNSA-2.0",
+        "OMB-M-26-15"
+      ],
+      "nist_transition": {
+        "initial": "Acceptable",
+        "use": "key",
+        "legacy_initial": "Acceptable"
+      }
+    },
+    {
+      "rule_id": "PQC-VULN-DH-SAFEPRIME",
+      "name": "Finite-field DH / MQV (safe-prime groups, >= 2048 bits)",
+      "family": "DH",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "quantum-vulnerable",
+      "quantum_threat": "shor",
+      "priority": "P1",
+      "nist_status": "Acceptable; deprecated after 2028-12-31; disallowed after 2032-12-31",
+      "nist_deprecated_after": "2028-12-31",
+      "nist_disallowed_after": "2032-12-31",
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-KEM-768 (NIST default) or X25519MLKEM768 hybrid; ML-KEM-1024 for CNSA 2.0",
+      "rationale": "Classical key exchange is vulnerable to Shor's algorithm and exposed to Harvest-Now, Decrypt-Later (HNDL) attacks today. Prioritize migrating key establishment first. Under the NIST cryptographic algorithm transitions of 2026-12-30, it is acceptable; deprecated after 2028-12-31; disallowed after 2032-12-31. Recomputing previously established keys remains legacy use after the cutoff, subject to NIST conditions; use of recomputed keying material may be risky.",
+      "control_groups": [
+        "cryptography",
+        "key_management",
+        "transport"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-203",
+        "NSA-CNSA-2.0",
+        "OMB-M-26-15"
+      ],
+      "nist_transition": {
+        "initial": "Acceptable",
+        "use": "key",
+        "legacy_initial": "Acceptable"
+      }
+    },
+    {
+      "rule_id": "PQC-BRK-DH-FIPS186",
+      "name": "Finite-field DH / MQV (FIPS 186-type parameters)",
+      "family": "DH",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "broken",
+      "quantum_threat": "shor",
+      "priority": "P0",
+      "nist_status": "Disallowed",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-KEM-768 (NIST default) or X25519MLKEM768 hybrid; ML-KEM-1024 for CNSA 2.0",
+      "rationale": "Classical key exchange is vulnerable to Shor's algorithm and exposed to Harvest-Now, Decrypt-Later (HNDL) attacks today. Prioritize migrating key establishment first. Under the NIST cryptographic algorithm transitions of 2026-12-30, applying new protection is disallowed. Recomputing previously established keys remains legacy use after the cutoff, subject to NIST conditions; use of recomputed keying material may be risky.",
+      "control_groups": [
+        "cryptography",
+        "key_management",
+        "transport"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-203",
+        "NSA-CNSA-2.0",
+        "OMB-M-26-15"
+      ],
+      "nist_transition": {
+        "initial": "Disallowed",
+        "use": "key",
+        "legacy_initial": "Legacy use"
+      }
+    },
+    {
+      "rule_id": "PQC-BRK-DH-SMALL",
+      "name": "Finite-field DH / MQV (< 2048 bits)",
+      "family": "DH",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "broken",
+      "quantum_threat": "shor",
+      "priority": "P0",
+      "nist_status": "Disallowed",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-KEM-768 (NIST default) or X25519MLKEM768 hybrid; ML-KEM-1024 for CNSA 2.0",
+      "rationale": "Classical key exchange is vulnerable to Shor's algorithm and exposed to Harvest-Now, Decrypt-Later (HNDL) attacks today. Prioritize migrating key establishment first. Under the NIST cryptographic algorithm transitions of 2026-12-30, applying new protection is disallowed. Recomputing previously established keys remains legacy use after the cutoff, subject to NIST conditions; use of recomputed keying material may be risky.",
+      "control_groups": [
+        "cryptography",
+        "key_management",
+        "transport"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-203",
+        "NSA-CNSA-2.0",
+        "OMB-M-26-15"
+      ],
+      "nist_transition": {
+        "initial": "Disallowed",
+        "use": "key",
+        "legacy_initial": "Legacy use"
+      }
+    },
+    {
+      "rule_id": "PQC-REVIEW-KEY-AGREEMENT",
+      "name": "ECDH / DH / MQV (unspecified, conflicting, or unrecognized parameters)",
+      "family": "DH / ECDH",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "review",
+      "quantum_threat": "shor",
+      "priority": "P2",
+      "nist_status": "Manual review required",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "ML-KEM-768 (NIST default) or X25519MLKEM768 hybrid; ML-KEM-1024 for CNSA 2.0",
+      "rationale": "Classical key exchange is vulnerable to Shor's algorithm and exposed to Harvest-Now, Decrypt-Later (HNDL) attacks today. Prioritize migrating key establishment first. Specify the elliptic curve or finite-field Diffie-Hellman group. Smaller elliptic curves are deprecated now and disallowed after 2027-12-31. Finite-field DH with FIPS 186-type parameters is already disallowed for new key establishment; safe-prime groups of at least 2048 bits follow the 2028/2032 schedule.",
+      "control_groups": [
+        "cryptography",
+        "key_management",
+        "transport"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NIST-FIPS-203",
+        "NSA-CNSA-2.0",
+        "OMB-M-26-15"
+      ],
+      "nist_transition": {
+        "review": true,
+        "use": "key"
+      }
     },
     {
       "rule_id": "PQC-REVIEW-PRESTANDARD",
@@ -474,7 +1122,7 @@
       ],
       "citations": [
         "NIST-FIPS-203",
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0"
       ]
     },
@@ -501,6 +1149,7 @@
         "cryptography"
       ],
       "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
         "NIST-IR-8547",
         "NSA-CNSA-2.0"
       ]
@@ -528,6 +1177,7 @@
         "key_management"
       ],
       "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
         "NIST-IR-8547",
         "NSA-CNSA-2.0"
       ]
@@ -556,7 +1206,7 @@
       ],
       "citations": [
         "NIST-FIPS-205",
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0"
       ]
     },
@@ -584,7 +1234,7 @@
       ],
       "citations": [
         "NIST-FIPS-203",
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0"
       ]
     },
@@ -607,14 +1257,14 @@
       "cnsa2_status": "non-compliant",
       "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "None for general commercial/NIST use (ML-KEM-1024 required for CNSA 2.0)",
-      "rationale": "ML-KEM-768 is NIST IR 8547's recommended default parameter set for key establishment.",
+      "rationale": "ML-KEM-768 is the default parameter set recommended by NIST's cryptographic algorithm transitions of 2026-12-30.",
       "control_groups": [
         "cryptography",
         "key_management"
       ],
       "citations": [
         "NIST-FIPS-203",
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0"
       ]
     },
@@ -642,7 +1292,7 @@
       ],
       "citations": [
         "NIST-FIPS-204",
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0"
       ]
     },
@@ -670,7 +1320,7 @@
       ],
       "citations": [
         "NIST-FIPS-204",
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0"
       ]
     },
@@ -700,7 +1350,7 @@
       ],
       "citations": [
         "NIST-FIPS-204",
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0"
       ]
     },
@@ -777,7 +1427,7 @@
       "quantum_status": "grover-weakened",
       "quantum_threat": "grover",
       "priority": "P2",
-      "nist_status": "Approved (NIST Category 1; not deprecated by IR 8547)",
+      "nist_status": "Approved (NIST Category 1; acceptable under NIST transitions of 2026-12-30)",
       "nist_deprecated_after": null,
       "nist_disallowed_after": null,
       "cnsa2_status": "non-compliant",
@@ -788,7 +1438,7 @@
         "cryptography"
       ],
       "citations": [
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0"
       ]
     },
@@ -814,7 +1464,7 @@
         "cryptography"
       ],
       "citations": [
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0"
       ]
     },
@@ -846,11 +1496,10 @@
     },
     {
       "rule_id": "PQC-CNSA-SHA3-OTHER",
-      "name": "Other SHA-3 hashes",
+      "name": "SHA3-256",
       "family": "SHA-3",
       "asset_category": "algorithm",
       "patterns": [
-        "sha-?3-?224",
         "sha-?3-?256"
       ],
       "quantum_status": "grover-weakened",
@@ -862,25 +1511,31 @@
       "cnsa2_status": "non-compliant",
       "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "SHA-384 or SHA-512 where CNSA 2.0 applies",
-      "rationale": "CNSA 2.0 does not approve SHA-3 as a general-purpose hash. Only SHA3-384 and SHA3-512 have a limited allowance for internal hardware integrity checks.",
+      "rationale": "SHA3-256 remains acceptable under NIST's 2026-12-30 transitions. CNSA 2.0 does not approve SHA-3 as a general-purpose hash. Only SHA3-384 and SHA3-512 have a limited allowance for internal hardware integrity checks.",
       "control_groups": [
         "cryptography"
       ],
       "citations": [
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0"
-      ]
+      ],
+      "nist_transition": {
+        "select": "hmac",
+        "variants": {
+          "weak": "PQC-BRK-HMAC-WEAK-KEY",
+          "mid": "PQC-VULN-HMAC-112"
+        }
+      }
     },
     {
       "rule_id": "PQC-GROVER-SHA256",
-      "name": "SHA-224 / SHA-256 / SHA-512/224 / SHA-512/256",
+      "name": "SHA-256 / SHA-512/256",
       "family": "SHA-2 / SHA-3",
       "asset_category": "algorithm",
       "patterns": [
         "^sha-?256$",
         "hmac-?sha-?256",
-        "^sha-?512/2(24|56)$",
-        "^sha-?224$"
+        "^sha-?512/256$"
       ],
       "quantum_status": "grover-weakened",
       "quantum_threat": "grover",
@@ -891,14 +1546,118 @@
       "cnsa2_status": "non-compliant",
       "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "SHA-384 or SHA-512 where CNSA 2.0 or higher collision margin is required",
-      "rationale": "SHA-256 remains approved by NIST, while NSA CNSA 2.0 mandates SHA-384 or SHA-512.",
+      "rationale": "SHA-256 and SHA-512/256 remain acceptable under NIST's 2026-12-30 transitions, while NSA CNSA 2.0 mandates SHA-384 or SHA-512. HMAC-SHA-256 requires a key strength of at least 128 bits to remain acceptable after 2030-12-31.",
       "control_groups": [
         "cryptography"
       ],
       "citations": [
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0"
-      ]
+      ],
+      "nist_transition": {
+        "select": "hmac",
+        "variants": {
+          "weak": "PQC-BRK-HMAC-WEAK-KEY",
+          "mid": "PQC-VULN-HMAC-112"
+        }
+      }
+    },
+    {
+      "rule_id": "PQC-VULN-HASH-224",
+      "name": "SHA-224 / SHA-512/224 / SHA3-224",
+      "family": "SHA-2 / SHA-3",
+      "asset_category": "algorithm",
+      "patterns": [
+        "^sha-?224$",
+        "^sha-?512[-/]224$",
+        "sha-?3-?224",
+        "hmac[-_ ]?sha-?224",
+        "hmac[-_ ]?sha-?512[-/]224"
+      ],
+      "quantum_status": "grover-weakened",
+      "quantum_threat": "grover",
+      "priority": "P2",
+      "nist_status": "Deprecated; disallowed after 2030-12-31",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": "2030-12-31",
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "SHA-256 or SHA3-256 for general use; SHA-384 or SHA-512 for CNSA 2.0",
+      "rationale": "These hash functions have a 224-bit output. Under the NIST cryptographic algorithm transitions of 2026-12-30, it is deprecated; disallowed after 2030-12-31. Verifying signatures and processing already protected information remain legacy use after the cutoff.",
+      "control_groups": [
+        "cryptography"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NSA-CNSA-2.0"
+      ],
+      "nist_transition": {
+        "initial": "Deprecated",
+        "use": "hash",
+        "legacy_initial": "Acceptable",
+        "select": "hmac",
+        "variants": {
+          "weak": "PQC-BRK-HMAC-WEAK-KEY"
+        }
+      }
+    },
+    {
+      "rule_id": "PQC-BRK-HMAC-WEAK-KEY",
+      "name": "HMAC (key strength < 112 bits)",
+      "family": "SHA-2 / SHA-3",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "broken",
+      "quantum_threat": "grover",
+      "priority": "P0",
+      "nist_status": "Disallowed",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "SHA-384 or SHA-512 where CNSA 2.0 or higher collision margin is required",
+      "rationale": "HMAC with key strength below 112 bits is disallowed for MAC generation under NIST's 2026-12-30 transitions; verification is legacy use.",
+      "control_groups": [
+        "cryptography"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NSA-CNSA-2.0"
+      ],
+      "nist_transition": {
+        "initial": "Disallowed",
+        "use": "mac",
+        "legacy_initial": "Legacy use"
+      }
+    },
+    {
+      "rule_id": "PQC-VULN-HMAC-112",
+      "name": "HMAC (key strength >= 112 and < 128 bits)",
+      "family": "SHA-2 / SHA-3",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "quantum_status": "grover-weakened",
+      "quantum_threat": "grover",
+      "priority": "P2",
+      "nist_status": "Acceptable; disallowed after 2030-12-31",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": "2030-12-31",
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
+      "recommended_replacement": "HMAC-SHA-256 or HMAC-SHA-384 with a key strength of at least 128 bits",
+      "rationale": "HMAC generation with key strength from 112 to 127 bits is transitioning to stronger keys. Under the NIST cryptographic algorithm transitions of 2026-12-30, it is acceptable; disallowed after 2030-12-31. Verifying existing MACs remains legacy use after the cutoff.",
+      "control_groups": [
+        "cryptography"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
+        "NSA-CNSA-2.0"
+      ],
+      "nist_transition": {
+        "initial": "Acceptable",
+        "use": "mac",
+        "legacy_initial": "Acceptable"
+      }
     },
     {
       "rule_id": "PQC-CNSA-SHA3-384-512",
@@ -923,7 +1682,7 @@
         "cryptography"
       ],
       "citations": [
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0"
       ],
       "cnsa2_application": "internal hardware integrity checks only"
@@ -951,6 +1710,7 @@
         "cryptography"
       ],
       "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
         "NIST-IR-8547",
         "NSA-CNSA-2.0"
       ]
@@ -977,6 +1737,7 @@
         "cryptography"
       ],
       "citations": [
+        "NIST-CRYPTO-TRANSITIONS",
         "NIST-IR-8547",
         "NSA-CNSA-2.0"
       ]
@@ -1004,9 +1765,16 @@
         "cryptography"
       ],
       "citations": [
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0"
-      ]
+      ],
+      "nist_transition": {
+        "select": "hmac",
+        "variants": {
+          "weak": "PQC-BRK-HMAC-WEAK-KEY",
+          "mid": "PQC-VULN-HMAC-112"
+        }
+      }
     },
     {
       "rule_id": "PQC-PROTO-TLS-LEGACY",
@@ -1035,7 +1803,7 @@
         "transport"
       ],
       "citations": [
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0",
         "OMB-M-26-15"
       ]
@@ -1052,21 +1820,24 @@
       "quantum_status": "quantum-vulnerable",
       "quantum_threat": "shor",
       "priority": "P1",
-      "nist_status": "Transition to TLS 1.3 (Federal TLS 1.3 deadline: 2030-01-02)",
-      "nist_deprecated_after": "2030-01-02",
-      "nist_disallowed_after": "2035-12-31",
+      "nist_status": "Review required: cryptographic deadlines depend on linked algorithms; Federal TLS 1.3 deadline: 2030-01-02",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
       "cnsa2_status": "non-compliant",
       "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "Upgrade to TLS 1.3 with hybrid ML-KEM key exchange (X25519MLKEM768) or ML-KEM-1024; for CNSA 2.0 use ML-KEM-1024, ML-DSA-87, AES-256 and SHA-384/512",
-      "rationale": "TLS 1.2 as deployed here relies on classical key exchange. Under CNSA 2.0, verify that the protocol uses CNSA 2.0 algorithms and any applicable NSA or NIAP profile; the NSA FAQ does not itself specify a TLS version.",
+      "rationale": "TLS 1.2 as deployed here relies on classical key exchange. Under CNSA 2.0, verify that the protocol uses CNSA 2.0 algorithms and any applicable NSA or NIAP profile; the NSA FAQ does not itself specify a TLS version. NIST's cryptographic algorithm transitions of 2026-12-30 set deadlines by algorithm, parameters, and use. Link the protocol's algorithms to derive its deadlines; otherwise review the configuration.",
       "control_groups": [
         "transport"
       ],
       "citations": [
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0",
         "OMB-M-26-15"
-      ]
+      ],
+      "nist_transition": {
+        "protocol": true
+      }
     },
     {
       "rule_id": "PQC-PROTO-TLS-13",
@@ -1091,7 +1862,7 @@
         "transport"
       ],
       "citations": [
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0",
         "OMB-M-26-15"
       ]
@@ -1108,21 +1879,24 @@
       "quantum_status": "quantum-vulnerable",
       "quantum_threat": "shor",
       "priority": "P2",
-      "nist_status": "Audit KEX/host keys (enable sntrup761 or mlkem768x25519-sha256)",
-      "nist_deprecated_after": "2030-12-31",
-      "nist_disallowed_after": "2035-12-31",
+      "nist_status": "Review required: audit KEX and host keys; cryptographic deadlines depend on linked algorithms",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
       "cnsa2_status": "non-compliant",
       "cnsa2_deadline": "2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "Enable mlkem768x25519-sha256 hybrid KEX (OpenSSH 9.9+) for general use, or a CNSA 2.0-compliant key exchange using ML-KEM-1024 for NSS; plan PQC host/user key migration (ML-DSA-87 for CNSA 2.0)",
-      "rationale": "Classical SSH key exchange (curve25519-sha256, diffie-hellman-group*) is exposed to HNDL until hybrid PQC KEX is enabled.",
+      "rationale": "Classical SSH key exchange (curve25519-sha256, diffie-hellman-group*) is exposed to HNDL until hybrid PQC KEX is enabled. NIST's cryptographic algorithm transitions of 2026-12-30 set deadlines by algorithm, parameters, and use. Link the protocol's algorithms to derive its deadlines; otherwise review the configuration.",
       "control_groups": [
         "transport",
         "key_management"
       ],
       "citations": [
-        "NIST-IR-8547",
+        "NIST-CRYPTO-TRANSITIONS",
         "NSA-CNSA-2.0"
-      ]
+      ],
+      "nist_transition": {
+        "protocol": true
+      }
     }
   ],
   "cnsa2": {

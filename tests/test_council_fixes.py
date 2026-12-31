@@ -35,7 +35,7 @@ def test_ssh_signature_and_kex_names():
     rsa = _match("rsa-sha2-512")
     assert rsa is not None and rsa.rule_id == "PQC-VULN-RSA"
     curve = _match("curve25519-sha256")
-    assert curve is not None and curve.rule_id == "PQC-VULN-ECDH-DH"
+    assert curve is not None and curve.rule_id == "PQC-VULN-X25519"
 
 
 def test_tls13_is_hybrid_only_with_linked_pqc_kem():

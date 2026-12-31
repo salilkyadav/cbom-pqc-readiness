@@ -133,7 +133,7 @@ def format_assessment_markdown(report: AssessmentReport) -> str:
             "",
             "## Prioritized Findings",
             "",
-            "| Priority | Asset | Type | Status | NIST IR 8547 | CNSA 2.0 | Recommended Action | Controls |",
+            "| Priority | Asset | Type | Status | NIST status | CNSA 2.0 | Recommended Action | Controls |",
             "| --- | --- | --- | --- | --- | --- | --- | --- |",
         ]
     )
@@ -232,7 +232,7 @@ def format_assessment_html(report: AssessmentReport) -> str:
   <table>
     <thead>
       <tr>
-        <th>Priority</th><th>Asset</th><th>Type</th><th>Status</th><th>NIST IR 8547</th><th>CNSA 2.0</th><th>Recommended Action</th><th>Controls</th>
+        <th>Priority</th><th>Asset</th><th>Type</th><th>Status</th><th>NIST status</th><th>CNSA 2.0</th><th>Recommended Action</th><th>Controls</th>
       </tr>
     </thead>
     <tbody>

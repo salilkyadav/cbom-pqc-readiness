@@ -39,6 +39,7 @@ class PqcRule:
     citations: tuple[str, ...] = ()
     min_key_bits: int | None = None
     max_key_bits: int | None = None
+    nist_transition: dict[str, Any] | None = None
 
 
 @dataclass
