@@ -1,8 +1,8 @@
 # Post-Quantum Cryptography (PQC) Readiness Report
 
 - **Source CBOM:** `samples/legacy-enterprise-cbom.json` (CycloneDX `1.6`)
-- **Generated (UTC):** 2026-12-31T00:00:00+00:00
-- **Ruleset Version:** `2026.12.4`
+- **Generated (UTC):** 2027-01-02T00:00:00+00:00
+- **Ruleset Version:** `2027.01.1`
 - **Overall PQC Readiness Score:** **21.1 / 100**
 - **CNSA 2.0 Readiness Score:** **0.0 / 100**
 - **Total Cryptographic Assets:** 9

@@ -39,6 +39,7 @@ cbom-pqc assess samples/legacy-enterprise-cbom.json -f csv -o report.csv
 
 # 2. Enforce a CI gate (exits with code 2 if any P0 or P1 finding exists)
 cbom-pqc assess samples/legacy-enterprise-cbom.json --fail-on P1
+#    An empty CBOM also fails the gate, because nothing was assessed (--allow-empty turns this off)
 
 # 3. Validate and lint a CBOM
 cbom-pqc validate samples/cnsa2-ready-cbom.json
@@ -61,7 +62,7 @@ Running `cbom-pqc assess samples/legacy-enterprise-cbom.json`:
 # Post-Quantum Cryptography (PQC) Readiness Report
 
 - **Source CBOM:** `samples/legacy-enterprise-cbom.json` (CycloneDX `1.6`)
-- **Ruleset Version:** `2026.12.4`
+- **Ruleset Version:** `2027.01.1`
 - **Overall PQC Readiness Score:** **21.1 / 100**
 - **CNSA 2.0 Readiness Score:** **0.0 / 100**
 - **Total Cryptographic Assets:** 9

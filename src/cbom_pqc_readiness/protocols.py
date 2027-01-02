@@ -27,7 +27,7 @@ def protocol_transition(
         if target is None:
             incomplete = True
             continue
-        linked = ruleset.match(target)
+        linked = ruleset.match(target, now)
         if linked is None:
             if not target.related_refs:
                 incomplete = True

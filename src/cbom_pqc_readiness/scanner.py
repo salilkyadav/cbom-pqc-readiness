@@ -11,6 +11,7 @@ import contextlib
 import os
 import re
 import uuid
+from collections.abc import Iterator
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -86,9 +87,13 @@ CODE_PATTERNS: list[tuple[re.Pattern[str], str, str, str | None]] = [
     (re.compile(r"\b(?:ec\.SECP384R1|secp384r1|P-384)\b", re.IGNORECASE), "ECDSA-secp384r1", "signature", "384"),
     (re.compile(r"\b(?:Ed25519PrivateKey|ed25519|ED25519)\b"), "Ed25519", "signature", "256"),
     (re.compile(r"\b(?:X25519PrivateKey|x25519)\b", re.IGNORECASE), "X25519", "key-agree", "256"),
-    (re.compile(r"\b(?:DES3|3DES|TripleDES|des-ede3)\b", re.IGNORECASE), "3DES", "block-cipher", "168"),
+    (re.compile(r"\b(?:DES3|3DES|TripleDES|DESede|des-ede3)\b", re.IGNORECASE), "3DES", "block-cipher", "168"),
     (re.compile(r"\b(?:AES-?128|aes128)\b", re.IGNORECASE), "AES-128", "block-cipher", "128"),
     (re.compile(r"\b(?:AES-?256|aes256)\b", re.IGNORECASE), "AES-256", "block-cipher", "256"),
+    (re.compile(r"(?<![a-z0-9])AES[-_]?128[-_]ECB(?![a-z0-9])", re.IGNORECASE), "AES-128-ECB", "block-cipher", "128"),
+    (re.compile(r"(?<![a-z0-9])AES[-_]?192[-_]ECB(?![a-z0-9])", re.IGNORECASE), "AES-192-ECB", "block-cipher", "192"),
+    (re.compile(r"(?<![a-z0-9])AES[-_]?256[-_]ECB(?![a-z0-9])", re.IGNORECASE), "AES-256-ECB", "block-cipher", "256"),
+    (re.compile(r"\bAES\.MODE_ECB\b|[\"']AES(?:_\d+)?/ECB/", re.IGNORECASE), "AES-ECB", "block-cipher", None),
     # AESGCM does not encode the key size; report it as unknown.
     (re.compile(r"\bAESGCM\b", re.IGNORECASE), "AES-GCM", "ae", None),
     (re.compile(r"\b(?:ChaCha20Poly1305|chacha20-poly1305)\b", re.IGNORECASE), "ChaCha20-Poly1305", "ae", "256"),
@@ -229,7 +234,77 @@ def _rsa_size_on_line(line: str) -> str | None:
 
 
 
-TLS_VERSION_RE = re.compile(r"\b(SSLv2|SSLv3|TLSv1\.0|TLSv1\.1|TLSv1\.2|TLSv1\.3|TLS\s*1\.[0-3])\b", re.IGNORECASE)
+# A leading "-" or "!" switches a version off (Postfix "!SSLv3", HAProxy "no-sslv3").
+# Bare TLSv1 followed by "+", "-", ":" or "." is a cipher selector or part of a file name.
+TLS_VERSION_RE = re.compile(
+    r"(?<![-!\w])(SSLv2|SSLv3|TLSv1\.[0-3]|TLS\s*1\.[0-3]|TLSv1(?![-+.:\w]))\b", re.IGNORECASE
+)
+TLS_FORCE_RE = re.compile(r"(?<![\w-])force-(sslv3|tlsv1[0-3])\b", re.IGNORECASE)
+APACHE_PROTOCOL_RE = re.compile(r"^\s*SSL(?:Proxy)?Protocol\s+(.+)$", re.IGNORECASE)
+CIPHER_DIRECTIVE_RE = re.compile(r"^[\s{]*(?=[\w.-]*cipher)[\w.-]+\s", re.IGNORECASE)
+# Apache documents "all" as every version that OpenSSL supports, which can include SSLv3.
+APACHE_ALL = ("SSLv3", "1.0", "1.1", "1.2", "1.3")
+
+
+def _normalise_tls(token: str) -> str:
+    text = re.sub(r"\s+", "", token.lower())
+    if text.startswith("ssl"):
+        return "SSLv" + text[-1]
+    digits = re.sub(r"[^0-9]", "", text)
+    return "1." + (digits[1] if len(digits) > 1 else "0")
+
+
+def _apache_versions(value: str) -> list[str]:
+    """Apply the SSLProtocol tokens from left to right."""
+    enabled: dict[str, None] = {}
+    for token in value.replace('"', " ").split():
+        sign, word = (token[0], token[1:]) if token[0] in "+-" else ("", token)
+        if word.lower() == "all":
+            versions = list(APACHE_ALL)
+        elif re.fullmatch(r"SSLv[23]|TLSv1(?:\.[0-3])?", word, re.IGNORECASE):
+            versions = [_normalise_tls(word)]
+        else:
+            continue
+        for version in versions:
+            if sign == "-":
+                enabled.pop(version, None)
+            else:
+                enabled[version] = None
+    return list(enabled)
+
+
+def tls_versions_on_line(line: str) -> list[str]:
+    """Return the TLS or SSL versions that one comment-free config line switches on."""
+    apache = APACHE_PROTOCOL_RE.match(line)
+    if apache:
+        return _apache_versions(apache.group(1))
+    found: list[str] = []
+    for statement in line.split(";"):
+        # In a cipher list, "TLSv1" selects cipher suites and not a protocol version.
+        is_cipher_list = bool(CIPHER_DIRECTIVE_RE.match(statement))
+        for m in TLS_VERSION_RE.finditer(statement):
+            if is_cipher_list and m.group(1).lower() == "tlsv1":
+                continue
+            found.append(_normalise_tls(m.group(1)))
+        found.extend(_normalise_tls(m.group(1)) for m in TLS_FORCE_RE.finditer(statement))
+    return list(dict.fromkeys(found))
+
+
+def logical_lines(text: str) -> Iterator[tuple[int, str]]:
+    """Yield (first line number, text), joining lines that end with a backslash."""
+    start, parts = 0, []
+    for number, line in enumerate(text.splitlines(), start=1):
+        if not parts:
+            start = number
+        if line.rstrip().endswith("\\"):
+            parts.append(line.rstrip()[:-1])
+            continue
+        yield start, " ".join([*parts, line])
+        parts = []
+    if parts:
+        yield start, " ".join(parts)
+
+
 SSH_KEX_RE = re.compile(r"^\s*KexAlgorithms\s+(.+)$", re.IGNORECASE | re.MULTILINE)
 
 
@@ -484,14 +559,9 @@ def scan_directory(
                 if text is None:
                     continue
                 text = strip_comments(text, CONFIG_COMMENT_SYNTAX)
-                for line_no, line in enumerate(text.splitlines(), start=1):
-                    for m in TLS_VERSION_RE.finditer(line):
-                        raw_ver = m.group(1).upper().replace("TLSV", "").replace("TLS", "").strip()
-                        if "SSL" in m.group(1).upper():
-                            ver = m.group(1).upper().replace("SSLV", "")
-                            ensure_protocol("tls", f"SSLv{ver}", rel_path, line_no)
-                        else:
-                            ensure_protocol("tls", raw_ver, rel_path, line_no)
+                for line_no, line in logical_lines(text):
+                    for version in tls_versions_on_line(line):
+                        ensure_protocol("tls", version, rel_path, line_no)
                     _match_line(line, line_no, rel_path, ensure_algorithm)
 
                 if "sshd" in lower_name or SSH_KEX_RE.search(text):

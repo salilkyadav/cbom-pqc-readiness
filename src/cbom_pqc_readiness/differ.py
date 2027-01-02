@@ -59,12 +59,16 @@ def diff_reports(baseline: AssessmentReport, target: AssessmentReport) -> DiffRe
             if bf.quantum_status in {"broken", "quantum-vulnerable"}:
                 improvements.append(bf)
 
+    delta: float | None = None
+    if baseline.readiness_score is not None and target.readiness_score is not None:
+        delta = round(target.readiness_score - baseline.readiness_score, 1)
+
     return DiffReport(
         baseline_file=baseline.source_file,
         target_file=target.source_file,
         baseline_score=baseline.readiness_score,
         target_score=target.readiness_score,
-        score_delta=round(target.readiness_score - baseline.readiness_score, 1),
+        score_delta=delta,
         added_assets=added,
         removed_assets=removed,
         changed_assets=changed,

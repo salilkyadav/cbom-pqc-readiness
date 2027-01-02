@@ -1,6 +1,6 @@
 # NIST cryptographic algorithm transitions (30 December 2026)
 
-Ruleset **2026.12.4** follows NIST's [Cryptographic Algorithm Transitions: Transition Timelines](https://csrc.nist.gov/projects/crypto-transitions/timelines) and its [downloadable CSV table](https://csrc.nist.gov/csrc/media/Projects/crypto-transitions/data/crypto-status.csv) (catalog version 0.1.0), both retrieved on **2026-12-31**. NIST states that the statuses and dates on this page supersede the transition guidelines in SP 800-131A and NIST IR 8547.
+Ruleset **2027.01.1** follows NIST's [Cryptographic Algorithm Transitions: Transition Timelines](https://csrc.nist.gov/projects/crypto-transitions/timelines) and its [downloadable CSV table](https://csrc.nist.gov/csrc/media/Projects/crypto-transitions/data/crypto-status.csv) (catalog version 0.1.0), both retrieved on **2026-12-31**. NIST states that the statuses and dates on this page supersede the transition guidelines in SP 800-131A and NIST IR 8547.
 
 An unmodified dated copy is included at [crypto-status-2026-12-31.csv](../src/cbom_pqc_readiness/data/sources/crypto-status-2026-12-31.csv). Its SHA-256 checksum is recorded in the [source notice](../src/cbom_pqc_readiness/data/sources/NOTICE.txt) and in the ruleset's `NIST-CRYPTO-TRANSITIONS` source.
 

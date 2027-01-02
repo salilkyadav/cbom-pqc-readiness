@@ -319,8 +319,12 @@ def evaluate(
         allowed |= _RECOMPUTE
     if use == "legacy-symmetric":
         names = " ".join(_identity(a) for a in assets)
-        if re.search(r"3des|triple[-_ ]?des|tdea|des[-_ ]?ede3", names):
+        if re.search(
+            r"3des|triple[-_ ]?des|tdea|des[-_ ]?ede|(?<![a-z0-9])(?:tdes|des3)(?![a-z])", names
+        ):
             allowed |= _RECOMPUTE
+    if use == "ecb":
+        allowed |= _RECOMPUTE
 
     legacy = bool(uses) and all(u in allowed for u in uses)
     notes: list[str] = []
