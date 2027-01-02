@@ -238,7 +238,7 @@ def test_certificate_inherits_curve_specific_rule():
 
 def test_snapshot_provenance_and_cnsa_independence():
     rs = RuleSet.load()
-    assert rs.version == "2026.12.4"
+    assert rs.version == "2027.01.1"
     source = rs.sources["NIST-CRYPTO-TRANSITIONS"]
     raw = (DATA / source["snapshot"]).read_bytes()
     assert hashlib.sha256(raw).hexdigest() == source["sha256"]

@@ -17,6 +17,11 @@ SCORE_DISCLAIMER = (
     "'restricted' at 0.5; a restricted algorithm is acceptable only within its stated application."
 )
 
+
+def _score(value: float | None, suffix: str = "") -> str:
+    return "Not assessed" if value is None else f"{value:.1f}{suffix}"
+
+
 def csv_safe(value: Any) -> str:
     """Neutralize spreadsheet formula injection in a CSV cell.
 
@@ -105,8 +110,8 @@ def format_assessment_markdown(report: AssessmentReport) -> str:
         f"- **Source CBOM:** `{report.source_file}` (CycloneDX `{report.spec_version}`)",
         f"- **Generated (UTC):** {report.generated_at}",
         f"- **Ruleset Version:** `{report.ruleset_version}`",
-        f"- **Overall PQC Readiness Score:** **{report.readiness_score:.1f} / 100**",
-        f"- **CNSA 2.0 Readiness Score:** **{report.cnsa2_readiness_score:.1f} / 100**",
+        f"- **Overall PQC Readiness Score:** **{_score(report.readiness_score, ' / 100')}**",
+        f"- **CNSA 2.0 Readiness Score:** **{_score(report.cnsa2_readiness_score, ' / 100')}**",
         f"- **Total Cryptographic Assets:** {report.total_assets}",
         f"- **Note:** {SCORE_DISCLAIMER}",
         "",
@@ -222,8 +227,8 @@ def format_assessment_html(report: AssessmentReport) -> str:
   <h1>Post-Quantum Cryptography (PQC) Readiness Report</h1>
   <p><strong>Source CBOM:</strong> <code>{html.escape(report.source_file)}</code> (CycloneDX <code>{html.escape(report.spec_version)}</code>) &middot; <strong>Generated:</strong> {html.escape(report.generated_at)} &middot; <strong>Ruleset:</strong> <code>{html.escape(report.ruleset_version)}</code></p>
   <div class="cards">
-    <div class="card"><div class="label">PQC Readiness Score</div><div class="value">{report.readiness_score:.1f} / 100</div></div>
-    <div class="card"><div class="label">CNSA 2.0 Readiness</div><div class="value">{report.cnsa2_readiness_score:.1f} / 100</div></div>
+    <div class="card"><div class="label">PQC Readiness Score</div><div class="value">{_score(report.readiness_score, ' / 100')}</div></div>
+    <div class="card"><div class="label">CNSA 2.0 Readiness</div><div class="value">{_score(report.cnsa2_readiness_score, ' / 100')}</div></div>
     <div class="card"><div class="label">Total Crypto Assets</div><div class="value">{report.total_assets}</div></div>
     <div class="card"><div class="label">P0 Immediate / P1 High</div><div class="value">{report.priority_counts.get('P0', 0)} / {report.priority_counts.get('P1', 0)}</div></div>
   </div>
@@ -246,13 +251,13 @@ def format_assessment_html(report: AssessmentReport) -> str:
 
 
 def format_diff_markdown(diff: DiffReport) -> str:
-    sign = "+" if diff.score_delta >= 0 else ""
+    delta = "not available" if diff.score_delta is None else f"{diff.score_delta:+.1f}"
     lines = [
         "# CBOM Post-Quantum Migration Diff",
         "",
-        f"- **Baseline:** `{diff.baseline_file}` (Score: **{diff.baseline_score:.1f}**)",
-        f"- **Target:** `{diff.target_file}` (Score: **{diff.target_score:.1f}**)",
-        f"- **Readiness Delta:** **{sign}{diff.score_delta:.1f}**",
+        f"- **Baseline:** `{diff.baseline_file}` (Score: **{_score(diff.baseline_score)}**)",
+        f"- **Target:** `{diff.target_file}` (Score: **{_score(diff.target_score)}**)",
+        f"- **Readiness Delta:** **{delta}**",
         f"- **Added:** {len(diff.added_assets)} | **Removed:** {len(diff.removed_assets)} | **Changed:** {len(diff.changed_assets)}",
         f"- **Regressions:** {len(diff.regressions)} | **Improvements:** {len(diff.improvements)}",
         f"- **Note:** {SCORE_DISCLAIMER}",

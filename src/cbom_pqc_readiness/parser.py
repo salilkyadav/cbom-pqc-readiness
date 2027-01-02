@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -53,11 +54,22 @@ def _extract_locations(component: dict[str, Any]) -> list[str]:
     return locations
 
 
+def _walk_components(components: Any) -> Iterator[Any]:
+    """Yield components and their nested components, in document order."""
+    stack = list(reversed(components)) if isinstance(components, list) else []
+    while stack:
+        comp = stack.pop()
+        yield comp
+        nested = comp.get("components") if isinstance(comp, dict) else None
+        if isinstance(nested, list):
+            stack.extend(reversed(nested))
+
+
 def parse_cbom(bom: dict[str, Any]) -> tuple[str, str | None, list[CryptoAsset]]:
     """Extract normalized CryptoAsset entries from a CycloneDX JSON object."""
     spec_version = str(bom.get("specVersion") or "unknown")
     serial_number = bom.get("serialNumber")
-    components = bom.get("components") or []
+    components = list(_walk_components(bom.get("components")))
 
     assets: list[CryptoAsset] = []
     for idx, comp in enumerate(components):
@@ -115,7 +127,7 @@ def parse_cbom(bom: dict[str, Any]) -> tuple[str, str | None, list[CryptoAsset]]
                 bom_ref=bom_ref,
                 name=name,
                 asset_type=asset_type,
-                primitive=primitive,
+                primitive=str(primitive) if primitive is not None else None,
                 parameter_set=str(param_set) if param_set is not None else None,
                 key_bits=key_bits,
                 curve=str(curve) if curve is not None else None,

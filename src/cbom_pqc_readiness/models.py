@@ -40,6 +40,8 @@ class PqcRule:
     min_key_bits: int | None = None
     max_key_bits: int | None = None
     nist_transition: dict[str, Any] | None = None
+    # Matched against every part of an algorithm name and its mode, before `patterns`.
+    component_patterns: tuple[str, ...] = ()
 
 
 @dataclass
@@ -127,8 +129,8 @@ class AssessmentReport:
     spec_version: str
     bom_serial_number: str | None
     generated_at: str
-    readiness_score: float
-    cnsa2_readiness_score: float
+    readiness_score: float | None  # None when the CBOM holds no cryptographic assets
+    cnsa2_readiness_score: float | None
     total_assets: int
     status_counts: dict[str, int]
     priority_counts: dict[str, int]
@@ -197,9 +199,9 @@ class DiffReport:
 
     baseline_file: str
     target_file: str
-    baseline_score: float
-    target_score: float
-    score_delta: float
+    baseline_score: float | None
+    target_score: float | None
+    score_delta: float | None
     added_assets: list[AssetFinding]
     removed_assets: list[AssetFinding]
     changed_assets: list[dict[str, Any]]

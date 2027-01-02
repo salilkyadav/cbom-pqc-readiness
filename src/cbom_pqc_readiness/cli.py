@@ -50,8 +50,19 @@ def _cmd_assess(args: argparse.Namespace) -> int:
 
     if args.fail_on:
         threshold = PRIORITY_ORDER[args.fail_on]
+        if not report.findings and not args.allow_empty:
+            sys.stderr.write(
+                "Gate failed: the CBOM contains no cryptographic assets, so nothing was assessed. "
+                "Use --allow-empty if this is expected.\n"
+            )
+            return 2
         if any(PRIORITY_ORDER.get(f.priority, 99) <= threshold for f in report.findings):
             return 2
+        unknown = sum(1 for f in report.findings if f.rule_id == "PQC-REVIEW-UNKNOWN")
+        if unknown:
+            sys.stderr.write(
+                f"Warning: {unknown} unclassified asset(s) need manual review and did not trip the gate.\n"
+            )
     return 0
 
 
@@ -82,8 +93,15 @@ def _cmd_diff(args: argparse.Namespace) -> int:
     else:
         rendered = format_diff_markdown(diff)
     _write_output(rendered, args.output)
-    if args.fail_on_regression and diff.regressions:
-        return 2
+    if args.fail_on_regression:
+        if diff.target_score is None and not args.allow_empty:
+            sys.stderr.write(
+                "Gate failed: the target CBOM contains no cryptographic assets, so nothing was "
+                "assessed. Use --allow-empty if this is expected.\n"
+            )
+            return 2
+        if diff.regressions:
+            return 2
     return 0
 
 
@@ -152,6 +170,11 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("P0", "P1", "P2", "P3"),
         help="Exit with code 2 if any finding meets or exceeds this priority (for CI gates).",
     )
+    p_assess.add_argument(
+        "--allow-empty",
+        action="store_true",
+        help="Do not fail the gate when the CBOM contains no cryptographic assets.",
+    )
     p_assess.set_defaults(func=_cmd_assess)
 
     p_scan = sub.add_parser(
@@ -201,6 +224,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--fail-on-regression",
         action="store_true",
         help="Exit with code 2 if any PQC regression is introduced.",
+    )
+    p_diff.add_argument(
+        "--allow-empty",
+        action="store_true",
+        help="Do not fail the gate when the target CBOM contains no cryptographic assets.",
     )
     p_diff.set_defaults(func=_cmd_diff)
 

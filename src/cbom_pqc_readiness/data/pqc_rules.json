@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.4",
+  "version": "2027.01.1",
   "last_verified": "2026-12-31",
   "sources": {
     "NIST-CRYPTO-TRANSITIONS": {
@@ -112,13 +112,17 @@
   "rules": [
     {
       "rule_id": "PQC-BRK-MD5",
-      "name": "MD5 Hash",
+      "name": "MD5 / MD4 / MD2 Hash",
       "family": "MD5",
       "asset_category": "algorithm",
       "patterns": [
         "^md5$",
         "md5withrsa",
         "hmac-?md5"
+      ],
+      "component_patterns": [
+        "md5",
+        "(?<![a-z0-9])md[24](?![a-z0-9])"
       ],
       "quantum_status": "broken",
       "quantum_threat": "classical",
@@ -129,7 +133,7 @@
       "cnsa2_status": "non-compliant",
       "cnsa2_deadline": "Replace legacy algorithm now; 2027-01-01 new NSS acquisitions/deployments; 2030-12-31 phase-out of equipment without CNSA 2.0 support; 2031-12-31 mandated use",
       "recommended_replacement": "SHA-256 or SHA-384/SHA-512 (SHA-384/512 for CNSA 2.0)",
-      "rationale": "MD5 is classically broken for collision resistance and disallowed for security uses.",
+      "rationale": "MD5 and the older MD4 and MD2 are classically broken for collision resistance and disallowed for security uses.",
       "control_groups": [
         "cryptography"
       ],
@@ -149,6 +153,11 @@
         "sha1withecdsa",
         "ecdsa-with-sha1",
         "hmac-?sha-?1"
+      ],
+      "component_patterns": [
+        "(?<![a-z0-9])sha[-_ ]?1(?![0-9])",
+        "(?:hmac|with|dsa|rsa|[0-9])[-_ ]?sha[-_ ]?1(?![0-9])",
+        "^sha(?:with|$)"
       ],
       "quantum_status": "broken",
       "quantum_threat": "classical",
@@ -189,6 +198,15 @@
         "arcfour",
         "blowfish",
         "^rc2$"
+      ],
+      "component_patterns": [
+        "(?<![a-z0-9])(?:3|t)?des(?:3|x|ede3?)?(?:cbc|ecb|cfb|ofb|wrap)?(?![a-z])",
+        "triple[-_ ]?des",
+        "and(?:triple)?des(?:ede)?(?![a-z])",
+        "(?<![a-z0-9])a?rc[-_ ]?[24](?:hmac)?(?![a-z0-9])",
+        "bit[-_ ]?rc[24](?![0-9])",
+        "arcfour",
+        "(?<![a-z0-9])(?:blowfish|bf)(?![a-z0-9])"
       ],
       "quantum_status": "broken",
       "quantum_threat": "classical",
@@ -1416,6 +1434,38 @@
       "cnsa2_application": "firmware and software signing only"
     },
     {
+      "rule_id": "PQC-BRK-AES-ECB",
+      "name": "AES in ECB mode",
+      "family": "AES",
+      "asset_category": "algorithm",
+      "patterns": [],
+      "component_patterns": [
+        "(?<![a-z])aes.{0,64}ecb(?![a-z])",
+        "(?<![a-z])ecb[-_/ ]{1,3}aes(?![a-z])"
+      ],
+      "quantum_status": "broken",
+      "quantum_threat": "classical",
+      "priority": "P0",
+      "nist_status": "Disallowed for encryption; decryption is legacy use",
+      "nist_deprecated_after": null,
+      "nist_disallowed_after": null,
+      "cnsa2_status": "non-compliant",
+      "cnsa2_deadline": "Replace ECB mode now",
+      "recommended_replacement": "AES-256-GCM (FIPS 197 / SP 800-38D)",
+      "rationale": "ECB mode reveals repeated plaintext blocks whatever the key size. NIST's 2026-12-30 transitions disallow AES-ECB for encryption and limit decryption to legacy use. ECB stays acceptable only where NIST standards or guidance explicitly permit it, such as certain challenge-response protocols; record such uses as reviewed exceptions.",
+      "control_groups": [
+        "cryptography"
+      ],
+      "citations": [
+        "NIST-CRYPTO-TRANSITIONS"
+      ],
+      "nist_transition": {
+        "initial": "Disallowed",
+        "use": "ecb",
+        "legacy_initial": "Legacy use"
+      }
+    },
+    {
       "rule_id": "PQC-GROVER-AES-128",
       "name": "AES-128 / AES-192",
       "family": "AES",
@@ -1787,7 +1837,10 @@
         "tls[-_ ]?1\\.0",
         "tls[-_ ]?1\\.1",
         "tlsv1\\.0",
-        "tlsv1\\.1"
+        "tlsv1\\.1",
+        "^(?:tls[-_ ])?tls[-_ ]?v?1$",
+        "^(?:(?:tls|ssl)[-_ ])?ssl[-_ ]?v?[23](?:\\.0)?$",
+        "tls[-_ ]?v1\\.[01](?![0-9])"
       ],
       "quantum_status": "broken",
       "quantum_threat": "classical",

@@ -4,6 +4,26 @@ All notable changes to `cbom-pqc-readiness` are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- Weak algorithms inside combined names are now detected. Names such as `3DES-CBC`, `DES3`, `RC4-128`, `RSA-MD5`, `SHA1-RSA` and `RSA-2048-SHA1` were reported as unclassified (P2) or by their stronger part, so `--fail-on P1` could pass. They are now P0, unless the CBOM declares only a legacy use such as decryption or verification. In that case, when the key algorithm is also recognised, the more urgent of the two findings applies.
+- AES in ECB mode is now P0, whether ECB appears in the name or in the CycloneDX `mode` field. AES-256-ECB was reported as ready and AES-128-ECB as P2. Declared decryption of existing data is treated as legacy use.
+- Protocols that list a broken cipher suite by name (RC4, DES, 3DES, MD5) are now P0.
+- Nested CycloneDX components are now assessed. They were ignored.
+- The scanner now detects `TLSv1` (TLS 1.0) in configuration files, HAProxy `force-tlsv10` and similar options, AES-ECB in code, and the versions enabled by Apache `SSLProtocol all`, including SSLv3. Lines continued with a backslash are joined.
+- The scanner no longer reports versions that are switched off, such as Apache `-TLSv1.1` or HAProxy `no-sslv3`.
+- A CBOM without cryptographic assets is now reported as "Not assessed". It previously scored 100 out of 100.
+
+### Changed
+- **Gate behaviour:** `assess --fail-on` and `diff --fail-on-regression` now exit with code 2 when nothing was assessed. Use the new `--allow-empty` option where an empty CBOM is expected.
+- **JSON output:** `readiness_score`, `cnsa2_readiness_score` and the diff scores are `null` when nothing was assessed.
+- `assess --fail-on` prints a warning when unclassified assets did not trip the gate.
+- Ruleset version is now **2027.01.1**. Custom rulesets can use the new optional `component_patterns` field. Older custom rulesets still load, but do not gain the new detection until they add it.
+
+### Known limits
+- Names that pair SHA-1 directly with key derivation, random number generation or Diffie-Hellman, such as `HKDF-SHA1`, are not rated P0, because NIST lists those uses as deprecated until the end of 2030. Names that spell out HMAC-SHA1 are rated P0, as before.
+- Cipher suite names that end in `SHA` are not flagged for SHA-1. NULL, anonymous and IDEA suites are not flagged as broken, and ECB mode with ciphers other than AES and DES is left for manual review.
+- The scanner does not interpret cipher strings. It can miss ciphers that a string enables, and can report a cipher that the string excludes, such as `!3DES`. It does not detect ECB where the code does not name the cipher, such as `modes.ECB()` or `CipherMode.ECB`.
+
 ## [0.2.0] - 2026-12-31
 
 ### Changed

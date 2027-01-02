@@ -69,6 +69,7 @@ def _resolve_linked_algorithm(
     by_ref: dict[str, CryptoAsset],
     ruleset: RuleSet,
     resolved: list[CryptoAsset] | None = None,
+    now: datetime | None = None,
 ) -> tuple[Any, list[str]]:
     """For certificates/keys without a direct match, inspect referenced algorithms/keys."""
     notes: list[str] = []
@@ -82,7 +83,7 @@ def _resolve_linked_algorithm(
             continue
         visited.add(ref)
         target = by_ref[ref]
-        rule = ruleset.match(target)
+        rule = ruleset.match(target, now)
         if rule is not None:
             matched_rules.append((
                 PRIORITY_ORDER.get(rule.priority, 99),
@@ -121,11 +122,13 @@ def assess_cbom_dict(
     findings: list[AssetFinding] = []
     for asset in assets:
         notes: list[str] = []
-        rule = rs.match(asset)
+        rule = rs.match(asset, current_time)
 
         resolved: list[CryptoAsset] = []
         if rule is None and asset.related_refs:
-            rule, link_notes = _resolve_linked_algorithm(asset, by_ref, rs, resolved)
+            rule, link_notes = _resolve_linked_algorithm(
+                asset, by_ref, rs, resolved, current_time
+            )
             notes.extend(link_notes)
 
         # Certificate expiration check
@@ -145,7 +148,7 @@ def assess_cbom_dict(
             linked_statuses = []
             for ref in asset.related_refs:
                 if ref in by_ref:
-                    linked_rule = rs.match(by_ref[ref])
+                    linked_rule = rs.match(by_ref[ref], current_time)
                     if linked_rule:
                         linked_statuses.append(linked_rule.quantum_status)
             if "quantum-safe" in linked_statuses and "quantum-vulnerable" not in linked_statuses and "hybrid" not in linked_statuses:
@@ -162,7 +165,7 @@ def assess_cbom_dict(
             linked_rules = []
             for ref in asset.related_refs:
                 if ref in by_ref:
-                    linked_rule = rs.match(by_ref[ref])
+                    linked_rule = rs.match(by_ref[ref], current_time)
                     if linked_rule:
                         linked_rules.append(linked_rule)
             linked_statuses = [lr.quantum_status for lr in linked_rules]
@@ -279,6 +282,15 @@ def assess_cbom_dict(
                 )
             )
 
+    # A broken suite decides the result, even when the protocol itself was not recognised.
+    suites = {a.bom_ref: a.cipher_suites for a in assets if a.cipher_suites}
+    for finding in findings:
+        weak_suites = [cs for cs in suites.get(finding.bom_ref, []) if rs.weak_cipher_suite(cs)]
+        if weak_suites:
+            finding.priority = "P0"
+            finding.quantum_status = "broken"
+            finding.notes.append("Broken cipher suites are enabled: " + ", ".join(weak_suites) + ".")
+
     findings.sort(key=lambda f: (PRIORITY_ORDER.get(f.priority, 99), f.name.lower(), f.bom_ref))
 
     status_counts: dict[str, int] = {
@@ -304,8 +316,9 @@ def assess_cbom_dict(
             1,
         )
     else:
-        readiness = 100.0
-        cnsa2_readiness = 100.0
+        # Nothing was assessed, which is not evidence of readiness.
+        readiness = None
+        cnsa2_readiness = None
 
     return AssessmentReport(
         source_file=str(source_file),

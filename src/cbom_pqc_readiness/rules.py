@@ -4,12 +4,20 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import datetime, timezone
 from importlib import resources
 from pathlib import Path
 from typing import Any
 
 from .models import ControlMapping, CryptoAsset, PqcRule
-from .transitions import refine_rule
+from .transitions import evaluate, refine_rule
+
+# SHA-1 inside these constructions is not a signature hash, so they keep their own rule.
+_SHA1_OTHER_USE = re.compile(r"oaep|kdf|drbg|prng|diffie|(?<![a-z])(?:ec)?dh", re.IGNORECASE)
+# SHA-1 inside the mask function of RSA-PSS is separate from the signature hash.
+_MGF1_SHA1 = re.compile(r"mgf1?[-_ ]?sha[-_ ]?1(?![0-9])", re.IGNORECASE)
+_SHA1 = re.compile(r"sha[-_ ]?1(?![0-9])", re.IGNORECASE)
+_PRIORITY = {"P0": 0, "P1": 1, "P2": 2, "P3": 3, "P4": 4}
 
 
 class RuleSet:
@@ -30,6 +38,11 @@ class RuleSet:
         self._compiled: list[tuple[PqcRule, list[re.Pattern[str]]]] = [
             (rule, [re.compile(pat, re.IGNORECASE) for pat in rule.patterns])
             for rule in rules
+        ]
+        self._components: list[tuple[PqcRule, list[re.Pattern[str]]]] = [
+            (rule, [re.compile(pat, re.IGNORECASE) for pat in rule.component_patterns])
+            for rule in rules
+            if rule.component_patterns
         ]
 
     @classmethod
@@ -99,6 +112,7 @@ class RuleSet:
                     min_key_bits=item.get("min_key_bits"),
                     max_key_bits=item.get("max_key_bits"),
                     nist_transition=item.get("nist_transition"),
+                    component_patterns=tuple(item.get("component_patterns", [])),
                 )
             )
 
@@ -109,8 +123,24 @@ class RuleSet:
             rules=rules,
         )
 
-    def match(self, asset: CryptoAsset) -> PqcRule | None:
-        """Return the best matching PqcRule for a CryptoAsset, or None if unmatched."""
+    def match(self, asset: CryptoAsset, now: datetime | None = None) -> PqcRule | None:
+        """Return the PqcRule for a CryptoAsset, or None if unmatched.
+
+        When a name holds a weak part, the more urgent of the weak rule and the normal rule
+        is returned, so a legacy use of the weak part cannot hide a worse finding.
+        """
+        normal = self._match_patterns(asset)
+        weak = self._match_weak_component(asset)
+        if weak is None or normal is None:
+            return weak or normal
+        when = now or datetime.now(timezone.utc)
+
+        def urgency(rule: PqcRule) -> int:
+            return _PRIORITY.get(evaluate(rule, [asset], when)[1], 99)
+
+        return normal if urgency(normal) < urgency(weak) else weak
+
+    def _match_patterns(self, asset: CryptoAsset) -> PqcRule | None:
         candidates = self._candidate_strings(asset)
 
         # Prefer category-specific rules first (e.g., protocol rules for protocols).
@@ -131,6 +161,31 @@ class RuleSet:
                         if rule.nist_transition:
                             return refine_rule(rule, asset, self.by_id)
                         return rule
+        return None
+
+    def _match_weak_component(self, asset: CryptoAsset) -> PqcRule | None:
+        """Match a broken hash, cipher or mode inside a combined algorithm name.
+
+        One weak part decides the result, so `RSA-2048-SHA1` is classified by SHA-1 and
+        `AES-256` with mode `ecb` by ECB. Only algorithm assets are checked, because names of
+        certificates and keys often contain host names.
+        """
+        if asset.asset_type not in {"algorithm", "unknown"}:
+            return None
+        parts = (asset.name, asset.algorithm_family, asset.parameter_set, asset.mode)
+        return self._weak_part(" ".join(part for part in parts if part))
+
+    def weak_cipher_suite(self, name: str) -> PqcRule | None:
+        """Return the rule for a broken cipher or MD5 in a cipher suite name."""
+        return self._weak_part(_SHA1.sub(" ", name))
+
+    def _weak_part(self, text: str) -> PqcRule | None:
+        text = _MGF1_SHA1.sub(" ", text)
+        if _SHA1_OTHER_USE.search(text):
+            text = _SHA1.sub(" ", text)
+        for rule, patterns in self._components:
+            if any(pat.search(text) for pat in patterns):
+                return rule
         return None
 
     @staticmethod
