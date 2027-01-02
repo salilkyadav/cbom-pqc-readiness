@@ -4,6 +4,10 @@ All notable changes to `cbom-pqc-readiness` are documented in this file.
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-02
+
+Version 0.2.0 and earlier can pass unsafe configurations. Please upgrade, then run earlier assessments again.
+
 ### Fixed
 - Weak algorithms inside combined names are now detected. Names such as `3DES-CBC`, `DES3`, `RC4-128`, `RSA-MD5`, `SHA1-RSA` and `RSA-2048-SHA1` were reported as unclassified (P2) or by their stronger part, so `--fail-on P1` could pass. They are now P0, unless the CBOM declares only a legacy use such as decryption or verification. In that case, when the key algorithm is also recognised, the more urgent of the two findings applies.
 - AES in ECB mode is now P0, whether ECB appears in the name or in the CycloneDX `mode` field. AES-256-ECB was reported as ready and AES-128-ECB as P2. Declared decryption of existing data is treated as legacy use.
